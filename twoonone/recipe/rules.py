@@ -26,10 +26,11 @@ def pre(rel, files):
         files['blyt/IconError.bflyt'] = home_nav.icon_error(files['blyt/IconError.bflyt'])
     if rel in (HOME, ENTRANCE, MINISET):
         battery.apply(files)
-        files['blyt/Hud.bflyt'] = hud.hud_layout(files['blyt/Hud.bflyt'])
-        per_y = hud.PER_Y['lock' if rel == ENTRANCE else 'home']
-        files['blyt/HudBatteryNum.bflyt'] = hud.battery_num_layout(files['blyt/HudBatteryNum.bflyt'], per_y)
-        files['blyt/HudTime.bflyt'] = hud.time_layout(files['blyt/HudTime.bflyt'])
+        if config.has_ns2():                   # clock / battery % sized for the successor digits
+            files['blyt/Hud.bflyt'] = hud.hud_layout(files['blyt/Hud.bflyt'])
+            per_y = hud.PER_Y['lock' if rel == ENTRANCE else 'home']
+            files['blyt/HudBatteryNum.bflyt'] = hud.battery_num_layout(files['blyt/HudBatteryNum.bflyt'], per_y)
+            files['blyt/HudTime.bflyt'] = hud.time_layout(files['blyt/HudTime.bflyt'])
         if rel != MINISET:
             screen = 'lock' if rel == ENTRANCE else 'home'
             files['timg/__Combined.bntx'] = hud.white_texture_flags(files['timg/__Combined.bntx'], screen)

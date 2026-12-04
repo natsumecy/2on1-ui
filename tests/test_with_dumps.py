@@ -63,6 +63,11 @@ class BasicBuild(unittest.TestCase):
                     continue
                 got = sarc.read(_dec(open(os.path.join(out, rel), 'rb').read()))
                 st = sarc.read(_dec(open(os.path.join(NS1, rel[len('atmosphere/contents/'):]), 'rb').read()))
+                for k in ('blyt/Hud.bflyt', 'blyt/HudTime.bflyt', 'blyt/HudBatteryNum.bflyt'):
+                    if k in got:                                 # clock and battery % untouched
+                        geo = lambda d: [(flyt.pane_name(p), bytes(p[36:76])) for t, p in flyt.parts(d)
+                                         if t in flyt.PANE_TAGS]
+                        self.assertEqual(geo(got[k]), geo(st[k]), (rel, k))
                 if rel.endswith('/Notification.szs'):           # the header icon's panes stay stock
                     pg, ps = flyt.parts(got['blyt/TextH1Ntf.bflyt']), flyt.parts(st['blyt/TextH1Ntf.bflyt'])
                     for n in ('P_PictNtf_00', 'P_PictNtf_01'):
