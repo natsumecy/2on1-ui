@@ -2,7 +2,8 @@
 
 
 from ..formats import bntx, flyt, usd
-from .common import ENTRANCE, HOME, LOCK_TEXEL, MINISET, NOTIFICATION
+from .. import config
+from .common import ENTRANCE, HOME, LOCK_TEXEL, MINISET, NOTIFICATION, needs_ns2
 
 
 
@@ -27,7 +28,7 @@ def lock_news_and_hud_digits(A, ctx):
                 assert abs(sx - 16 / 14) < 1e-4
                 PK('<2f', q, 60, 15 / 14, sy)
         return flyt.rebuild(lyt, parts)
-    for rel in (HOME, MINISET):
+    for rel in (HOME, MINISET) if config.has_ns2() else ():     # successor digits only
         for k in ('blyt/HudTime.bflyt', 'blyt/HudBatteryNum.bflyt'):
             A[rel][k] = narrow(A[rel][k])
     # v156
@@ -110,6 +111,7 @@ def lock_screen(A, ctx):
         f['blyt/%s.bflyt' % n] = L.mask_no_round(f['blyt/%s.bflyt' % n])
 
 
+@needs_ns2
 def lock_hud_digits(A, ctx):
     """(v219) The lock screen's top clock and battery digits like HOME's: the clock (v137), battery
     digit (v138) and 15 px digit (v155) steps had only covered HOME and the long-press menu."""

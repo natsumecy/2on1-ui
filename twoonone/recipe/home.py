@@ -6,7 +6,7 @@ import numpy as np
 
 from ..formats import bntx, flan, flyt, texcodec, usd
 from ..patches import (accent, background, nav_effect, nav_mask, ns2_icons, ring_glow, round_follow, slim, toggle)
-from .common import CONTROLLER, ENTRANCE, FLASH_ALPHA, FLAT_SCALE, FLAUNCH, HOME, PSL, RING_TEX, THEME_ARCHIVES, _snaps
+from .common import CONTROLLER, ENTRANCE, FLASH_ALPHA, FLAT_SCALE, FLAUNCH, HOME, PSL, RING_TEX, THEME_ARCHIVES, _snaps, needs_ns2
 
 log = logging.getLogger(__name__)
 
@@ -17,6 +17,7 @@ FULL_FOCUS = 191.82691955566406
 RING_W = 4.5
 
 
+@needs_ns2
 def nav_decide_animations(A, ctx):
     """(v102-113) NS2 nav button decide animations (gear, news, shop, album, splay, controller, VGC, power)."""
     from ..patches.navanim import (album as alb, common as nav, ctrl as ctl, gear as gear2, news, power as pw, shop,
@@ -213,6 +214,7 @@ def _pow_atlas():
     return power.atlas(power.GAP_OPEN)
 
 
+@needs_ns2
 def news_power_atlases(A, ctx):
     """(v174-176)"""
     f = A[HOME]
@@ -393,6 +395,7 @@ def nav_mask_and_halo(A, ctx):
         f['blyt/%s.bflyt' % n] = nav_mask.mask_and_halo(f['blyt/%s.bflyt' % n])
 
 
+@needs_ns2
 def nso_icon(A, ctx):
     """(v209)"""
     f = A[HOME]
@@ -424,6 +427,7 @@ def launcher_flash_size(A, ctx):
     f[a] = round_follow.scale_to_size(f[k], flan.with_entries(f[a], pai, table, out), 'P_Effect')
 
 
+@needs_ns2
 def nav_icon_baseline(A, ctx):
     """(v221) HOME nav icons on one baseline: Shop and Album down to Game Share's bottom edge, News
     1 px lower (patches.home_nav ICON_NUDGE)."""
@@ -549,7 +553,7 @@ def nav_names(A, ctx):
         ps = flyt.parts(f[k])
         p = flyt.pane(ps, 'N_Tip', ('pan1',))
         x, y, z = flyt.translate(p)
-        assert not p[0] & 1 and y == -65.0, n
+        assert y == -65.0, n                     # (hidden by home_nav.single_icons in the full build)
         p[0] |= 1
         flyt.set_translate(p, x, NAV_TIP_Y, z)
         pack_into('<2f', p, flyt.SCALE, NAV_TIP_SCALE, NAV_TIP_SCALE)

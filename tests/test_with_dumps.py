@@ -12,7 +12,7 @@ import zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from twoonone import build, ns2inputs  # noqa: E402
-from twoonone.formats import flan, flyt, sarc, usd, yaz0  # noqa: E402
+from twoonone.formats import bntx, flan, flyt, sarc, usd, yaz0  # noqa: E402
 
 NS1 = os.environ.get('TWOONONE_NS1')
 NS2 = os.environ.get('TWOONONE_NS2')
@@ -47,6 +47,28 @@ class StockFormats(unittest.TestCase):
                 elif name.endswith('.bflan'):
                     pai, table, ents = flan.entries(data)
                     self.assertEqual(flan.with_entries(data, pai, table, ents), data, (rel, name))
+
+
+@unittest.skipUnless(NS1, 'needs TWOONONE_NS1')
+class BasicBuild(unittest.TestCase):
+    """Without the successor files: the successor's icons, digits and sounds stay stock."""
+
+    def test_build(self):
+        stock_tex = ('RdtIcoNews_00_Home^s', 'RdtIcoSet^s', 'IcoSet_64^t', 'EntIcoNews_00^s', 'OceanFontNumL^d')
+        with tempfile.TemporaryDirectory() as out:
+            written = build.build(NS1, None, out)
+            self.assertFalse(any(w.endswith(('.raw', 'qlaunch.bfsar')) for w in written))
+            for rel in written:
+                if not rel.endswith('.szs'):
+                    continue
+                got = sarc.read(_dec(open(os.path.join(out, rel), 'rb').read()))
+                st = sarc.read(_dec(open(os.path.join(NS1, rel[len('atmosphere/contents/'):]), 'rb').read()))
+                for k, v in got.items():
+                    if k.endswith('.bntx'):
+                        for t in bntx.textures(v):
+                            if t['name'] in stock_tex:
+                                s = next(x for x in bntx.textures(st[k]) if x['name'] == t['name'])
+                                self.assertEqual(bntx.raw(v, t), bntx.raw(st[k], s), (rel, t['name']))
 
 
 @unittest.skipUnless(NS1 and NS2, 'needs TWOONONE_NS1 and TWOONONE_NS2')

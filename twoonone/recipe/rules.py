@@ -1,6 +1,8 @@
 """Rules applied to stock before the steps (recipe.pre) and the steps that rebuild layouts from stock."""
 import os
 
+from .. import config
+
 
 from .common import CONTROLLER, DATA_ERASE, ENTRANCE, FLAUNCH, HOME, HOME_COMMON, MINISET, MYPAGE, NOTIFICATION, OVERLAY, SET, SLEEPMENU
 
@@ -14,11 +16,13 @@ def pre(rel, files):
     if rel == FLAUNCH:
         flaunch.rules(files)
     if rel == HOME:
-        home_nav.single_icons(files)
+        if config.has_ns2():                   # nav icons prepared for the successor's (stock icons otherwise)
+            home_nav.single_icons(files)
         files['blyt/RdtBtnFullLauncher.bflyt'] = home_nav.full_launcher_tile(files['blyt/RdtBtnFullLauncher.bflyt'])
-        files['timg/__Combined.bntx'] = home_nav.icon_texture_flags(files['timg/__Combined.bntx'])
-        home_nav.full_cell_icons(files)
-        files['anim/RdtBtnSet_Effect.bflan'] = home_nav.set_effect(files['anim/RdtBtnSet_Effect.bflan'])
+        if config.has_ns2():
+            files['timg/__Combined.bntx'] = home_nav.icon_texture_flags(files['timg/__Combined.bntx'])
+            home_nav.full_cell_icons(files)
+            files['anim/RdtBtnSet_Effect.bflan'] = home_nav.set_effect(files['anim/RdtBtnSet_Effect.bflan'])
         files['blyt/IconError.bflyt'] = home_nav.icon_error(files['blyt/IconError.bflyt'])
     if rel in (HOME, ENTRANCE, MINISET):
         battery.apply(files)
@@ -52,14 +56,14 @@ def pre(rel, files):
         files['blyt/NtfBtnSquareList.bflyt'] = notification.card(files['blyt/NtfBtnSquareList.bflyt'])
         files['anim/NtfBtnSquareList_ModeFilter.bflan'] = notification.mode_filter(files['anim/NtfBtnSquareList_ModeFilter.bflan'])
         files['blyt/TextH1Ntf.bflyt'] = notification.header(files['blyt/TextH1Ntf.bflyt'])
-        from .. import config
-        files['timg/__Combined.bntx'] = notification.header_icon(
-            files['timg/__Combined.bntx'], os.path.join(config.CONFIG['inputs_dir'], 'ns2-nav/png/Icon80News_A.png'))
+        if config.has_ns2():
+            files['timg/__Combined.bntx'] = notification.header_icon(
+                files['timg/__Combined.bntx'], os.path.join(config.CONFIG['inputs_dir'], 'ns2-nav/png/Icon80News_A.png'))
     if rel == ENTRANCE:
         files['blyt/EntMain.bflyt'] = lock_native.base_main(files['blyt/EntMain.bflyt'])
         files['blyt/EntBtnResumeGame.bflyt'] = lock_native.resume_game(files['blyt/EntBtnResumeGame.bflyt'])
         files['blyt/EntBtnResumeSystemApplet.bflyt'] = lock_native.resume_applet(files['blyt/EntBtnResumeSystemApplet.bflyt'])
-    if rel in (HOME, ENTRANCE, MINISET):
+    if rel in (HOME, ENTRANCE, MINISET) and config.has_ns2():          # HUD digits from the successor font
         ttf = _hud_font()
         w, h = (14, 240) if rel == MINISET else (28, 480)
         files['timg/__Combined.bntx'] = digits.texture(files['timg/__Combined.bntx'], ttf, w, h)
@@ -72,7 +76,6 @@ _TTF = {}
 
 def _hud_font():
     """The successor's HUD font (user-supplied font archive), decoded once per build inputs."""
-    from .. import config
     from ..patches import digits
     key = config.CONFIG['inputs_dir']
     if key not in _TTF:

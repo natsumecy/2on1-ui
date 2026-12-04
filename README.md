@@ -33,18 +33,23 @@ time.
 
   The exact list, with the SHA-1 of the tested firmware, is
   [`twoonone/targets.json`](twoonone/targets.json).
-- **The successor's system applets**, dumped from hardware you own, as extracted
-  RomFS folders (any folder structure; it is searched). Four files are used:
+- **Optional: the successor's system applets**, dumped from hardware you own, as
+  extracted RomFS folders (any folder structure; it is searched). Four files are used:
   the HUD font (`Font2/Font.Nin_Ounce_NVN2.bfarc.zs`), the system and overlay
   sound archives (`Sound/Resource/Static.{SystemApplet,OverlayApplet}.500.bars.zs`)
   and the HOME layout archive with the navigation icons
   (`UI/Layout2Archive/Boot.SystemApplet.500.Nin_Ounce_NVN2.blarc.zs`).
+  Without them you get the **basic build**: layouts, corners, colours, cursors,
+  dialogs, the lock screen, notifications and the All Software button all change
+  as usual, but the navigation and screen-header icons (and their press
+  animations), the clock / battery digits and the sounds stay stock.
 
 ## Build
 
 ```sh
 python -m twoonone check --ns1 path/to/ns1-dump          # compare with the tested firmware
-python -m twoonone build --ns1 path/to/ns1-dump --ns2 path/to/ns2-dump --out build
+python -m twoonone build --ns1 path/to/ns1-dump --ns2 path/to/ns2-dump --out build   # full
+python -m twoonone build --ns1 path/to/ns1-dump --out build                           # basic
 ```
 
 Copy `build/atmosphere` to the root of the SD card and reboot. Replacing these

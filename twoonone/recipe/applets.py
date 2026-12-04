@@ -3,6 +3,7 @@
 
 from ..formats import bntx, flan, flyt, usd
 from ..patches import accent, flat_nav, header_icons, online_dot, round_follow, toggle
+from .. import config
 from .common import CONTROLLER, DATA_ERASE, FLASH_ALPHA, FLAT_SCALE, HOME, MINISET, MYPAGE, PSL, SET, THEME_ARCHIVES, _remap_bindings
 
 
@@ -73,6 +74,8 @@ def applets_from_stock(A, ctx):
     x, y, zz = U('<3f', t, 36)
     PK('<3f', t, 36, x, 117.0, zz)
     f[L] = flyt.rebuild(f[L], parts)
+    if not config.has_ns2():                   # the digit spacing below is made for the successor digits
+        return
     # v137: HUD clock digits
     rm_bntx = A[HOME]['timg/__Combined.bntx']
     for rel, num in ((HOME, None), (MINISET, rm_bntx)):
@@ -238,7 +241,7 @@ def flat_nav_columns(A, ctx):
         for a in ('anim/%s_FocusKey.bflan' % stem, 'anim/%s_UnFocusKey.bflan' % stem):
             if a in f:
                 f[a] = flan.drop(f[a], 'P_BtnCardBase')
-    for rel, (tex, icon) in HEADER_ICONS.items():
+    for rel, (tex, icon) in (HEADER_ICONS.items() if config.has_ns2() else ()):     # successor icons
         f = A[rel]
         bk = next(k for k in f if k.endswith('.bntx'))
         alpha = header_icons.render(ctx.input_path('ns2-nav/png/Icon80%s_A.png' % icon), HEADER_SPAN[icon])

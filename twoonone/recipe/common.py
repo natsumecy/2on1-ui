@@ -1,7 +1,20 @@
 """Archive paths, palette ids and helpers shared by the steps."""
 
 
+import functools
+
+from .. import config
 from ..patches import accent
+
+
+def needs_ns2(step):
+    """Step that draws from the successor inputs: skipped (stock look kept) in a build without them."""
+    @functools.wraps(step)
+    def run(A, ctx):
+        if config.has_ns2():
+            return step(A, ctx)
+    run.needs_ns2 = True
+    return run
 
 
 

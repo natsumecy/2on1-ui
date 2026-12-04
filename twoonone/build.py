@@ -49,6 +49,10 @@ def _configure_inputs(inputs_dir, stock_dir):
     import tempfile
     from . import config
     from .patches import ns2_icons
+    if inputs_dir is None:                                     # basic build
+        config.configure(stock_dir=stock_dir)
+        config.CONFIG.update(inputs=None, ns2_png=None, inputs_dir=None)
+        return
     png = os.path.join(inputs_dir, 'ns2-nav')
     icons = _ICON_CACHE.get(inputs_dir)
     if icons is None and os.path.isdir(os.path.join(png, 'png')):
@@ -116,7 +120,9 @@ def check_stock(stock_dir, warn=print):
 
 
 def build(stock_dir, inputs_dir, out_dir, compress=True, steps=None, file_steps=True):
-    """Write out_dir/atmosphere/contents/... ; returns the list of written paths."""
+    """Write out_dir/atmosphere/contents/... ; returns the list of written paths. inputs_dir: the
+    successor inputs (twoonone.ns2inputs), or None for the basic build (stock icons, HUD digits
+    and sounds)."""
     man = targets()
     _configure_inputs(inputs_dir, stock_dir)                  # recipe.pre reads inputs too
     headers, stock, base = {}, {}, {}
@@ -139,6 +145,8 @@ def build(stock_dir, inputs_dir, out_dir, compress=True, steps=None, file_steps=
         if file_steps:
             for fn in recipe.FILE_STEPS.get(f['path'], ()):
                 data = fn(data, ctx)
+        if data == ctx.stock_file(f['path']):          # unchanged (e.g. sounds without the successor's)
+            continue
         written.append(_emit(out_dir, f['path'], data))
         tids.add(f['path'].split('/')[0])
     for tid in sorted(tids):

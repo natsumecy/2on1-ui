@@ -1,13 +1,15 @@
 """2on1 UI command line.
 
-    python -m twoonone build --ns1 <stock dir> --ns2 <successor dump> --out <folder>
+    python -m twoonone build --ns1 <stock dir> [--ns2 <successor dump>] --out <folder>
     python -m twoonone inputs --ns2 <successor dump> --out <inputs folder>
     python -m twoonone check --ns1 <stock dir>
 
 --ns1   the user's own first-gen system files, laid out as <title id>/romfs/<path on the console>
         (see targets.json for the list)
---ns2   the user's own dump of the successor's system applets (extracted RomFS folders; searched
-        recursively for the files twoonone.ns2inputs needs)
+--ns2   optional: the user's own dump of the successor's system applets (extracted RomFS folders;
+        searched recursively for the files twoonone.ns2inputs needs). Without it the basic build:
+        everything except the successor's nav / header icons and their press animations, HUD
+        digits and sounds, which stay stock.
 --out   build: the folder to write atmosphere/contents/... into (copy it to the SD card root)
 """
 import argparse
@@ -23,7 +25,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build', help='build the atmosphere folder')
     b.add_argument('--ns1', required=True)
-    b.add_argument('--ns2', required=True)
+    b.add_argument('--ns2', help='successor dump (optional: basic build without it)')
     b.add_argument('--out', required=True)
     i = sub.add_parser('inputs', help='only extract the successor inputs')
     i.add_argument('--ns2', required=True)
@@ -46,9 +48,13 @@ def main(argv=None):
     if missing:
         print('stock files missing, nothing built', file=sys.stderr)
         return 1
-    with tempfile.TemporaryDirectory(prefix='twoonone-inputs-') as inputs:
-        ns2inputs.extract(a.ns2, inputs)
-        written = build.build(a.ns1, inputs + os.sep, a.out)
+    if a.ns2:
+        with tempfile.TemporaryDirectory(prefix='twoonone-inputs-') as inputs:
+            ns2inputs.extract(a.ns2, inputs)
+            written = build.build(a.ns1, inputs + os.sep, a.out)
+    else:
+        print('no --ns2: basic build (stock nav icons, HUD digits and sounds)')
+        written = build.build(a.ns1, None, a.out)
     print('wrote %d files under %s' % (len(written), os.path.join(a.out, 'atmosphere')))
     return 0
 

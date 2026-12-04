@@ -1,6 +1,7 @@
 """Whole files generated from their stock copies: sound archives, the Mii Maker package."""
 
 
+from .. import config
 from ..formats import sarc
 from ..patches import sounds
 from .colours import color_table
@@ -18,6 +19,8 @@ SOUNDS_V211 = {119: 'Home_AppletBtn_Decide_Myp_NA',   # avatar (StartupMypage): 
 
 
 def _waves(data, stock, mapping, ctx):
+    if not config.has_ns2():                       # no successor sounds: the waves stay stock
+        return data
     return sounds.replace_waves(data, stock, mapping, ctx.input('snd/Static.SystemApplet.500.bars'))
 
 
@@ -70,6 +73,8 @@ def _overlay_sound(name):
     def make(stock, ctx):
         """v247 notifications / v248 quick settings: overlay sound -> the successor's, stock loudness
         (and stock length, except the quick-settings clicks, see sounds.OVERLAY_UI)."""
+        if not config.has_ns2():
+            return stock
         ui = name in sounds.OVERLAY_UI
         label = sounds.OVERLAY_UI[name] if ui else sounds.OVERLAY[name]
         return sounds.overlay_raw(stock, ctx.input('snd/Static.OverlayApplet.500.bars'), label, grow=ui)

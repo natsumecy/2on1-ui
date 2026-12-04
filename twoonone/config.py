@@ -36,3 +36,10 @@ def ns2_png(name):
 def input_file(name):
     """Bytes of a user-supplied build input (<inputs>/<name>)."""
     return open(_os.path.join(CONFIG['inputs_dir'], name), 'rb').read()
+
+
+def has_ns2():
+    """True when this build has the successor inputs (twoonone.ns2inputs); without them the steps
+    marked recipe.common.needs_ns2 leave the stock look (icons, HUD digits, sounds)."""
+    d = CONFIG['inputs_dir']
+    return bool(d) and _os.path.isdir(_os.path.join(d, 'ns2-nav', 'png'))
