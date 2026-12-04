@@ -1,0 +1,326 @@
+{
+ "about": "Stock files the build reads, as <tid>/romfs/<path on the console>, with the SHA-1 of the firmware copies they were made against (stock_sha1). Archives are themed by the recipe; files are generated from the stock file at the same path (sha1: the expected output).",
+ "firmware": "23.5.0",
+ "archives": [
+  {
+   "path": "0100000000001000/romfs/lyt/Entrance.szs",
+   "stock_sha1": "49442d82d9a743ad6973389f61c28370b65485a7"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Flaunch.szs",
+   "stock_sha1": "b784d9113b2658ea3d6d46bad62b4a549cb1f2ab"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Notification.szs",
+   "stock_sha1": "f91f3856e6244521b5946f6b53a7a6f29273f7bc"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/ResidentMenu.szs",
+   "stock_sha1": "1b66ab769befee79db21b5a82f8649b8c01750db"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Set.szs",
+   "stock_sha1": "81c7666521b5e6696e11a5414c5593f6d23069a3"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/common.szs",
+   "stock_sha1": "912107da8c1c988d4942cdd25a3f80f79542f189"
+  },
+  {
+   "path": "0100000000001003/romfs/lyt/Controller.szs",
+   "stock_sha1": "0baa1f4679e1e929efdf88bd3fa465e8d9f1b928"
+  },
+  {
+   "path": "0100000000001003/romfs/lyt/common.szs",
+   "stock_sha1": "07a5e9e62315f65e9f53f88efdb7416377b26ab3"
+  },
+  {
+   "path": "0100000000001004/romfs/lyt/DataErase.szs",
+   "stock_sha1": "3b4ef7ab94c0d9ffa35907fe90f77c90bf311baf"
+  },
+  {
+   "path": "0100000000001004/romfs/lyt/common.szs",
+   "stock_sha1": "484a62dbcb76625aa6d07cb46c185b8f3a95fcb2"
+  },
+  {
+   "path": "0100000000001005/romfs/lyt/Error.szs",
+   "stock_sha1": "ab3f8040898eb0a7a03bab8a1dc156368712d873"
+  },
+  {
+   "path": "0100000000001005/romfs/lyt/common.szs",
+   "stock_sha1": "4e7b489db761de3d7740d018a781a9e08caf3ab2"
+  },
+  {
+   "path": "0100000000001006/romfs/lyt/NetConnect.szs",
+   "stock_sha1": "de212a4719436beacf8340e2bfef60d330023356"
+  },
+  {
+   "path": "0100000000001006/romfs/lyt/common.szs",
+   "stock_sha1": "f3ac53ff97c3ca0dd0b83e3a4b29df83b123e956"
+  },
+  {
+   "path": "0100000000001007/romfs/lyt/Psl.szs",
+   "stock_sha1": "dee3fc63b703a23798965fd365992de83dc07ca1"
+  },
+  {
+   "path": "010000000000100C/romfs/lyt/MiniSet.szs",
+   "stock_sha1": "adc00df75a34fe196db955f269e6cd59c701f59e"
+  },
+  {
+   "path": "010000000000100C/romfs/lyt/OverlayNotification.szs",
+   "stock_sha1": "d7c1bce82169e2d647fcf5a4258eee33cb0faa0d"
+  },
+  {
+   "path": "010000000000100C/romfs/lyt/SleepMenu.szs",
+   "stock_sha1": "3e00fa16045fb41ea94f45f87130b6ef4a52b715"
+  },
+  {
+   "path": "0100000000001013/romfs/lyt/MyPage.szs",
+   "stock_sha1": "333ac4fff3c061bafb7bf1fd91b682a5f00e9c09"
+  },
+  {
+   "path": "0100000000001013/romfs/lyt/common.szs",
+   "stock_sha1": "9fed000c91bdd8c156e8cfe29c84705d9efa9978"
+  },
+  {
+   "path": "0100000000001013/romfs/lyt/Set.szs",
+   "stock_sha1": "ae2c5261dcbca242930cec05e3dfc00ffdffbb33"
+  },
+  {
+   "path": "0100000000001007/romfs/lyt/common.szs",
+   "stock_sha1": "55d7e5a88ac9b2e16c0d412f240f148df9524545"
+  },
+  {
+   "path": "0100000000001007/romfs/lyt/Pin.szs",
+   "stock_sha1": "f4d09ad14938b9f5842a68fdb6610a64d5c38f8d"
+  },
+  {
+   "path": "010000000000100D/romfs/lyt/EditScreenshot.szs",
+   "stock_sha1": "89ee647ba4e0592a05589d2f7ffcdb8969341527"
+  },
+  {
+   "path": "010000000000100D/romfs/lyt/PhotoViewer.szs",
+   "stock_sha1": "0057b4d7213e202a0f0a327ad1ff0d35e758c44e"
+  },
+  {
+   "path": "010000000000100D/romfs/lyt/common.szs",
+   "stock_sha1": "d32bdabe56fad830257664883be81adcec8087aa"
+  },
+  {
+   "path": "0100000000001008/romfs/lyt/50on.szs",
+   "stock_sha1": "a5b1760d675792a709997aa5c640d206103d3e37"
+  },
+  {
+   "path": "0100000000001008/romfs/lyt/Numeric.szs",
+   "stock_sha1": "d4356cba549ccd6e9fa4b9410bac2ecbebb5c83e"
+  },
+  {
+   "path": "0100000000001008/romfs/lyt/Qwerty.szs",
+   "stock_sha1": "02b1b1d35b8a7626fa463c02ab7bcd396a105818"
+  },
+  {
+   "path": "0100000000001008/romfs/lyt/Sign.szs",
+   "stock_sha1": "bd7d97e7fb913139f157c2392fab1e7b8a09b4d4"
+  },
+  {
+   "path": "0100000000001008/romfs/lyt/Swkbd.szs",
+   "stock_sha1": "aff394beb8ca23d57b4f13f7c981cbb5b2f9c3b3"
+  },
+  {
+   "path": "0100000000001008/romfs/lyt/common.szs",
+   "stock_sha1": "8ebfaab03dba7354a846a4444fb0ccc599d2f805"
+  },
+  {
+   "path": "0100000000001002/romfs/lyt/common.szs",
+   "stock_sha1": "d8c232bc9ee352ea49f73248acc30f35b9308ff6"
+  },
+  {
+   "path": "0100000000001002/romfs/lyt/dataDelete.szs",
+   "stock_sha1": "a3516ac5a3c4cd78758300472cd73bb32d263b77"
+  },
+  {
+   "path": "0100000000001002/romfs/lyt/entry.szs",
+   "stock_sha1": "1196d4f1be6118832db08f428ccd7db716156a88"
+  },
+  {
+   "path": "0100000000001002/romfs/lyt/initialize.szs",
+   "stock_sha1": "b8be01b2752d8eb1d3bd689d508197ee267feadb"
+  },
+  {
+   "path": "0100000000001012/romfs/lyt/common.szs",
+   "stock_sha1": "2397946a696dadc647156d2989f31f305b2c9e84"
+  },
+  {
+   "path": "010000000000100C/romfs/lyt/Curtain.szs",
+   "stock_sha1": "94d3f6fff4e82d6a461b058b7e88f678c8593ae5"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/DataTransfer.szs",
+   "stock_sha1": "5190bb398b2b93763a693bf2bd830aa3bf5414d7"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Eula.szs",
+   "stock_sha1": "83221e3fa7a87a3fbf4783c56fe690a1c9bec197"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Gift.szs",
+   "stock_sha1": "716da99a1a6076d564596e154c667db0f9de7781"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Interrupt.szs",
+   "stock_sha1": "d479a281628d9ef70cfc6a78017b8431388c3447"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Migration.szs",
+   "stock_sha1": "ecec5ff0c023005a0740d9e441cac7e74878d6dc"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Option.szs",
+   "stock_sha1": "a353eda3cabefbfd6e4fdc036c251a0a39cb0a14"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Present.szs",
+   "stock_sha1": "e2daca12546e9275364a745a97fba305a1e60370"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/SaveMove.szs",
+   "stock_sha1": "796e245580754b7fd38c9af9f0c28530e15f8a65"
+  },
+  {
+   "path": "0100000000001000/romfs/lyt/Vgc.szs",
+   "stock_sha1": "d4c8ae92f43b78fd9cfb16e69c2cd4d426af47bd"
+  }
+ ],
+ "files": [
+  {
+   "path": "0100000000001000/romfs/sound/qlaunch.bfsar",
+   "sha1": "b24cef165e12655c9e1308a1e226a55cdb58f85b",
+   "stock_sha1": "55dfcc9f2ca810d5e536099cc517042d214ab075"
+  },
+  {
+   "path": "0100000000001009/romfs/archive/Layout.bin.cmp",
+   "sha1": "bfc7e536bd63a53ab1013ddf0d4e9b370bca9293",
+   "stock_sha1": "7a70e06282c67651b67f959375e2e9cb3a7cae74"
+  },
+  {
+   "path": "0100000000001013/romfs/sound/myPage.bfsar",
+   "sha1": "3a24fba2dfb5363bbb1f9ca6b9abb058dc0c9c51",
+   "stock_sha1": "5b5984ae9285010702a0d70b0c55425f46868958"
+  },
+  {
+   "path": "010000000000081E/romfs/lyt/ColorTable",
+   "sha1": "9b58ce381b4cffde735f0b2fcd6c349f6ea762a6",
+   "stock_sha1": "ef891202d68fec2f2263fbed68b444381dd00735"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoAlarm.raw",
+   "sha1": "c44ca782091f7c43c419d1823ab6e0c59e76ea04",
+   "stock_sha1": "d6cb4fae01080b4e5e439cd13037745547794e45"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoCapture.raw",
+   "sha1": "70a3331c465d1d4403d5621d389b5f3698acf5de",
+   "stock_sha1": "11955cccc566fb7c277b70f7af408fc3239724a5"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoCondition.raw",
+   "sha1": "bbb4092ca04cd226d1e51886b8baed49f5f32c57",
+   "stock_sha1": "ad311cb868062bd869cabd5c6780fc99c4cbc94e"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoLHub.raw",
+   "sha1": "74635b59a2b7a16614680ab9881d2a4d1f98b59b",
+   "stock_sha1": "13df318b5f1161d91aca26853a2ed5554f525bc1"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoPtcl.raw",
+   "sha1": "a78264f2f8fb2797eef988df4a1d223b3c26362f",
+   "stock_sha1": "3297bd8bafb2a219700dc7a5aab988699c61a23c"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoReactionError.raw",
+   "sha1": "e55b8d683802a4eb3f61a3a92ccb7673f616347a",
+   "stock_sha1": "7fa4de726b3a3a6068eaf3d45d73e56703608765"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoTimer.raw",
+   "sha1": "2e7773c7fd6900639e67b2ecbf70c5ef48ea3ea6",
+   "stock_sha1": "fe66c4be047e90bb35a01565c85880be002bc4a7"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/infoTimerOver.raw",
+   "sha1": "1c77316e0fb7085938745cf64194d671853b01fd",
+   "stock_sha1": "737811edd16ecaea03b9784615560e26665623f5"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/movieSaved.raw",
+   "sha1": "439846596d757e0b856c4c4b9b619f5d909077bc",
+   "stock_sha1": "f742f702fdab50c2e2c99e6a16ef9b7c5372ea1b"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/movieStart.raw",
+   "sha1": "b24c8610a17cb28b00b0800b127d3ca6ddb84c6d",
+   "stock_sha1": "5848a5da6b4223292e67e5b1c1de1ccb63030cff"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/btnFocus.raw",
+   "sha1": "1bbb741ecc70090e5eeced9090f008dff9139cc5",
+   "stock_sha1": "9049e598b5c0366ae7d67c5624aafdeef46c6a7f"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/focus_2.raw",
+   "sha1": "ad037f6dfb71118fc6ccd0b69cb070e6a829fde6",
+   "stock_sha1": "f48fa39c8bfc3af609b9555acce030f1eb04df4e"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/btnDecide.raw",
+   "sha1": "20cf50626347f4073740b8adabb7e058efa3858a",
+   "stock_sha1": "3412fae4e61f855d35477278c4e0a95ddb526157"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/touchUnfocus.raw",
+   "sha1": "d66face2881379bdd9714afe7419bd456b5210dc",
+   "stock_sha1": "4fd5bc0d7cbd33432097fe99beeaf58add8be26c"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/checkOn.raw",
+   "sha1": "1274937009275bb0ebe4d2cc6887e0c02cb48c53",
+   "stock_sha1": "0286aa1c4c2964ae4c2ecd5ebe347bee95478ffa"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/checkOff.raw",
+   "sha1": "189d42ed6e22c33719ee16348443b35330832143",
+   "stock_sha1": "72bf10ce53a3fc4356e9529e098f476effe269a2"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/footerBack.raw",
+   "sha1": "8e295a026904d3a8e807fc9a45883ee7e05a407c",
+   "stock_sha1": "22f81b6da6e26c3539f74f4deb7652a3986a9687"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/keyError.raw",
+   "sha1": "9d43ba7dd25635861580ccf0b4cdaea7e88ad8e1",
+   "stock_sha1": "0e40bd2117f88fc7871418b686b2156e60ee5eae"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/batteryIn.raw",
+   "sha1": "ed6af46865b65df56d95dfa798c2548968162322",
+   "stock_sha1": "26e300938e7ebb9b90499c95ebbd00040455e305"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/batteryOut.raw",
+   "sha1": "d3db03d8c7e4c08eb5603da60fff52a64c7b63e5",
+   "stock_sha1": "41f91926e19867e93a81b819faf186ef34681025"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/slider_release.raw",
+   "sha1": "319ef1aa9351ce5e9af1f07a31f2bdd5f0d1e12f",
+   "stock_sha1": "a68b7c3314a0f9b6c435f0ead2f09536e37826be"
+  },
+  {
+   "path": "010000000000100C/romfs/sound/slider_tickover.raw",
+   "sha1": "2b8953627ac4a51a9b3e292a386715212cda332b",
+   "stock_sha1": "2e9d04f804d05e1a20c1252e34f337faea81b880"
+  }
+ ]
+}

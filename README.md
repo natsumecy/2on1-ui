@@ -1,0 +1,102 @@
+# 2on1 UI
+
+Next-gen system UI, running on first-gen hardware.
+让一代主机用上二代的系统界面。
+
+2on1 UI is a toolkit that rebuilds the system interface of a first-generation
+console in the visual language of its successor: navigation icons and their
+press animations, focus rings, cards, toggles, dialogs, the notification
+pop-up, the lock screen, system sounds and more. It works by patching the
+system applet files from **your own** console, using reference data from
+**your own** copy of the successor's system titles. The repository contains
+code and original artwork only; everything else comes from your dumps at build
+time.
+
+> Status: early development. **Tested on firmware 23.5.0 only.** On any other
+> version, build and test it yourself (`python -m twoonone check` lists the files
+> that differ from 23.5.0); other versions are not supported and the project
+> will not be updated for them.
+
+## What you need
+
+- Python 3.11+ and `pip install .` (installs `numpy` and `Pillow`), plus
+  `pip install texture2ddecoder zstandard` for reading the successor's files.
+- **First-generation stock files**, dumped from your console (e.g. with
+  nxdumptool) and laid out as `<title id>/romfs/<path on the console>`:
+
+  | Title | Program | Files |
+  | --- | --- | --- |
+  | `0100000000001000` | HOME menu (qlaunch) | `romfs/lyt/*.szs`, `romfs/sound/qlaunch.bfsar` |
+  | `0100000000001002` `…1003` `…1004` `…1005` `…1006` `…1007` `…1008` `…1009` `…100D` `…1012` `…1013` | system applets (controllers, data management, settings, user select, keyboard, album, My Page …) | `romfs/lyt/*.szs` and a few sound files |
+  | `010000000000100C` | overlay (notifications, quick settings) | `romfs/lyt/*.szs`, `romfs/sound/*.raw` |
+  | `010000000000081E` | system data | `romfs/lyt/ColorTable` |
+
+  The exact list, with the SHA-1 of the tested firmware, is
+  [`twoonone/targets.json`](twoonone/targets.json).
+- **The successor's system applets**, dumped from hardware you own, as extracted
+  RomFS folders (any folder structure; it is searched). Four files are used:
+  the HUD font (`Font2/Font.Nin_Ounce_NVN2.bfarc.zs`), the system and overlay
+  sound archives (`Sound/Resource/Static.{SystemApplet,OverlayApplet}.500.bars.zs`)
+  and the HOME layout archive with the navigation icons
+  (`UI/Layout2Archive/Boot.SystemApplet.500.Nin_Ounce_NVN2.blarc.zs`).
+
+## Build
+
+```sh
+python -m twoonone check --ns1 path/to/ns1-dump          # compare with the tested firmware
+python -m twoonone build --ns1 path/to/ns1-dump --ns2 path/to/ns2-dump --out build
+```
+
+Copy `build/atmosphere` to the root of the SD card and reboot. Replacing these
+files while HOME is running can freeze it: always reboot before looking at the
+result. The output is for your own console; do not redistribute it.
+
+`python -m twoonone inputs --ns2 … --out …` only extracts the successor files
+the build uses, if you want to look at them.
+
+## Tests
+
+```sh
+python -m pytest tests
+```
+
+`tests/test_units.py` needs nothing else. `tests/test_with_dumps.py` runs on
+your dumps when `TWOONONE_NS1` and `TWOONONE_NS2` are set (and compares with a
+release zip given as `TWOONONE_EXPECT`); it is skipped otherwise.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `twoonone/formats/` | Readers and writers for the archive, layout, animation, texture and audio formats the patches touch |
+| `twoonone/patches/` | UI patches, one module per feature |
+| `twoonone/recipe.py` | The look as an ordered list of steps over all archives |
+| `twoonone/ns2inputs.py` | Finds and decodes the successor files the build uses |
+| `twoonone/assets/` | Original artwork (battery, toast atlas, cursor ring, news icon, digit corrections) |
+| `docs/` | Technical notes: [architecture](docs/ARCHITECTURE.md), [measurements of the successor's UI](docs/NS2-LAYOUT.md) |
+
+## Copyright and content
+
+- This repository contains **only original code and original artwork** created
+  for this project, under the MIT License.
+- It does **not** contain, and must never contain, any firmware, system files,
+  fonts, textures, layouts, sounds or other content owned by Nintendo or by
+  third-party theme authors. The HUD digits are drawn at build time from the
+  successor font in your dump; the repository keeps only our per-pixel
+  adjustments to them.
+- The tools read files you supply from devices you own and write the patched
+  result locally for your own use. Generated output must not be redistributed.
+- This project is not affiliated with, endorsed by or sponsored by Nintendo.
+  All trademarks belong to their respective owners.
+
+## Credits
+
+- Thanks to 761699368 (moderator, tekqart forum) and haydn213 for their help
+  with testing.
+- The anchor colours of the rotating cursor gradient follow the Switch 2 cursor
+  colours of [Ultrahand / libultrahand](https://github.com/ppkantorski/libultrahand)
+  by ppkantorski (colour values only; no code is used).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

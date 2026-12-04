@@ -1,0 +1,51 @@
+# 2on1 UI ships tools only. Never commit console or firmware files, extracted
+# assets, or generated theme output — see README "Copyright and content".
+
+# Nintendo system archives and formats (stock or patched)
+*.szs
+*.sarc
+*.bntx
+*.bflyt
+*.bflan
+*.bfsar
+*.bfwar
+*.bfwav
+*.bfwsd
+*.bars
+*.bwav
+*.blarc
+*.zs
+*.buil
+*.buip
+*.bfttf
+*.bfarc
+*.ttf
+*.otf
+*.nca
+*.nsp
+*.xci
+*.cmp
+*.bin
+*.npy
+
+# Firmware / dump / build folders
+dumps/
+input/
+output/
+build/
+reference/
+releases/
+atmosphere/
+romfs/
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# macOS
+.DS_Store
+._*

@@ -1,0 +1,230 @@
+"""Notification pop-up (overlay program, OverlayNotification) in the successor's style.
+
+Our own atlas (assets/toast/atlas.png, 512 x 256, one channel stored in both BC5 channels of
+OvlIcoBatt_64^t): a filled plate with a rounded corner (8, 8 - 428, 95), the same plate as an
+outline (8, 112 - 428, 199) and the battery outline (448, 16 - 512, 48). The overlay program's
+shaders ignore S_RoundRadius, so the round corners come from the texture.
+
+- base_layout (OvnBaseNml): the stock 1 px edge lines hidden, the base drawn from the plate cell
+  (opaque), a grey outline on top, the invitation side plate rounded.
+- battery_layout (OvnBatteryConsole): the battery pop-up gets its own plate and outline and the
+  battery outline from the atlas; gauge and state icon moved inside it.
+- state_layout (OvnBatteryState): the charging icon 26 x 30.
+- battery_colour_anim: low battery / charging gauge colours like HOME's battery.
+"""
+import os
+from struct import pack_into, unpack_from
+
+import numpy as np
+
+from ..formats import bntx, flan, flyt, texcodec, usd
+
+ASSET = os.path.join(os.path.dirname(__file__), '..', 'assets', 'toast', 'atlas.png')
+TEX, AW, AH = 'OvlIcoBatt_64^t', 512, 256
+PLATE, OUTLINE, BATTERY = (8, 8, 420, 87), (8, 112, 420, 87), (448, 16, 64, 32)
+PLATE_W, PLATE_H = 420.0, 87.0
+BATTERY_W = 69.12
+BLACK, OUTLINE_GREY, BATTERY_OUTLINE_GREY = 0x00, 0x73, 0x51
+
+
+def _uv(cell):
+    x, y, w, h = cell
+    u0, v0, u1, v1 = x / AW, y / AH, (x + w) / AW, (y + h) / AH
+    return u0, v0, u1, v0, u0, v1, u1, v1
+
+
+def texture(b):
+    from PIL import Image
+    a = np.array(Image.open(ASSET).convert('L'))
+    assert a.shape == (AH, AW)
+    t = bntx.texture(b, TEX)
+    bh = t['layout'] & 7
+    return bntx.repack(b, {TEX: (texcodec.bc5(a, a, 1 << bh), AW, AH, bh, None, None)})
+
+
+def _textured(entry, name, grey, texture_index):
+    """A material entry from a one-texture material: name, colour (black channel = grey with
+    alpha 0, white channel = opaque grey), texture, blending like a textured icon."""
+    e = bytearray(entry)
+    e[:28] = name.encode().ljust(28, b'\0')
+    e[36:40] = bytes([grey] * 3 + [0])
+    e[40:44] = bytes([grey] * 3 + [255])
+    pack_into('<H', e, 44, texture_index)
+    e[-4] = 5
+    return e
+
+
+def base_layout(lyt):
+    parts = flyt.parts(lyt)
+    ti = flyt.add_texture(parts, TEX)
+    for name in ('P_LineU', 'P_LineD', 'P_LineR', 'P_LineL'):
+        p = flyt.pane(parts, name, ('pic1',))
+        p[0] &= ~1
+        for v in range(4):
+            p[flyt.VERTEX_COLORS + 4 * v + 3] = 0
+    names = [n for n, _ in flyt.materials(parts)]
+    textured = flyt.material_entry(parts, names.index('P_LineL'))
+    plate = _textured(textured, 'P_Base', BLACK, ti)
+    plate[36:40] = bytes(4)
+    flyt.set_material(parts, names.index('P_Base'), plate)
+    mi = flyt.add_material(parts, _textured(textured, 'P_ToastOutline', OUTLINE_GREY, ti))
+
+    i = flyt.find(parts, 'pic1', 'P_Base')
+    base = parts[i][1]
+    base[2] = 255
+    flyt.set_uvs(base, *_uv(PLATE))
+    assert parts[i + 1][0] == 'usd1'
+    del parts[i + 1]                                        # S_Type 1 (solid shape) off: textured
+    outline = bytearray(base)
+    flyt.set_name(outline, 'P_ToastOutline')
+    flyt.set_uvs(outline, *_uv(OUTLINE))
+    pack_into('<H', outline, flyt.MATERIAL, mi)
+    j = flyt.find(parts, 'pan1', 'N_Content')
+    parts[j:j] = [('pic1', outline)]
+    out = flyt.rebuild(lyt, parts)
+    return usd.edit_layout(out, {'P_BaseInvitation': usd.round_radius(14.0)}, paired=True)
+
+
+def battery_layout(lyt):
+    parts = flyt.parts(lyt)
+    names = [n for n, _ in flyt.materials(parts)]
+    icon = flyt.material_entry(parts, names.index('P_Ico00'))
+    new = []
+    for name, cell, grey in (('P_ToastPlate', PLATE, BLACK), ('P_ToastOutline', OUTLINE, BATTERY_OUTLINE_GREY)):
+        e = _textured(icon, name, grey, unpack_from('<H', icon, 44)[0])
+        if grey == BLACK:
+            e[36:40] = bytes(4)
+        new.append((name, cell, flyt.add_material(parts, e)))
+    i = flyt.find(parts, 'pic1', 'P_Ico00')
+    ico = parts[i][1]
+    panes = []
+    for name, cell, mi in new:
+        p = bytearray(ico)
+        flyt.set_name(p, name)
+        flyt.set_translate(p, 0.0, 0.0, 0.0)
+        flyt.set_size(p, PLATE_W, PLATE_H)
+        flyt.set_uvs(p, *_uv(cell))
+        pack_into('<H', p, flyt.MATERIAL, mi)
+        panes.append(('pic1', p))
+    flyt.set_size(ico, BATTERY_W, 32.0)
+    flyt.set_uvs(ico, *_uv(BATTERY))
+    parts[i:i] = panes
+    for name, x in (('P_Gauge', -20.16), ('L_State', -2.0)):
+        p = flyt.pane(parts, name)
+        _, y, z = flyt.translate(p)
+        flyt.set_translate(p, x, y, z)
+    return flyt.rebuild(lyt, parts)
+
+
+def state_layout(lyt):
+    parts = flyt.parts(lyt)
+    flyt.set_size(flyt.pane(parts, 'P_Charging', ('pic1',)), 26.0, 30.0)
+    return flyt.rebuild(lyt, parts)
+
+
+GAUGE_COLOURS = {5: (255, 255, 230, 230, 36), 6: (255, 255, 0, 0, 45)}   # FLMC target -> key values
+
+
+def battery_colour_anim(anim):
+    """P_Gauge's green / blue curves get the red curve's five keys with our values."""
+    pai, table, ents = flan.entries(anim)
+    out = []
+    for e in ents:
+        if flan.entry_name(e) == 'P_Gauge':
+            o = unpack_from('<I', e, 32)[0]
+            assert e[o:o + 4] == b'FLMC' and e[28] == 1
+            curves = {}
+            for c in unpack_from('<%dI' % e[o + 4], e, o + 8):
+                b = o + c
+                _, tg, typ, nk = unpack_from('<BBHH', e, b)
+                assert typ == 2
+                curves[tg] = [unpack_from('<3f', e, b + 12 + 12 * k) for k in range(nk)]
+            frames = [k[0] for k in curves[4]]
+            for tg, values in GAUGE_COLOURS.items():
+                curves[tg] = [(f, float(v), 0.0) for f, v in zip(frames, values)]
+            body = [flan.hermite_curve(tg, curves[tg]) for tg in sorted(curves)]
+            kind = e[29]                                    # material animation
+            e = bytearray(flan.entry('P_Gauge', [flan.tag(b'FLMC', body)]))
+            e[29] = kind
+        out.append(e)
+    return flan.with_entries(anim, pai, table, out)
+
+
+FILES = {'timg/__Combined.bntx': texture, 'blyt/OvnBaseNml.bflyt': base_layout,
+         'blyt/OvnBatteryConsole.bflyt': battery_layout, 'blyt/OvnBatteryState.bflyt': state_layout,
+         'anim/OvnBatteryConsole_BatteryColor.bflan': battery_colour_anim}
+
+
+def apply(files):
+    for k, fn in FILES.items():
+        files[k] = fn(files[k])
+
+
+# ---- floating pop-up (v249) --------------------------------------------------------------------
+# The successor's pop-up floats: measured on its screen (1080p) ~11 px from the left edge and
+# ~12 px from the top, all four corners rounded (~10 px) with a thin grey edge all round, and
+# a black plate that lets the screen show through a little (235 -> ~40, 28 -> ~5: alpha ~0.83).
+# The atlas cells keep their places and sizes (420 x 87, NS1 units); only their drawing changes.
+FLOAT_X, FLOAT_Y = 7.0, 8.0          # NS1 units (1080p / 1.5)
+FLOAT_R = 7.0
+FLOAT_ALPHA = 212
+# the successor's edge is about 1 px at 1080p = 2/3 px here: one whole pixel (the pop-up sits on
+# whole pixels, v257) at 2/3 coverage (v261; v249 drew 1.5 px)
+LINE, LINE_ALPHA = 1.0, 2.0 / 3.0
+
+
+def _rounded(w, h, r, ss=8):
+    """Coverage (0..1) of a w x h rounded rectangle, supersampled."""
+    ys, xs = np.mgrid[0:h * ss, 0:w * ss]
+    x, y = (xs + 0.5) / ss, (ys + 0.5) / ss
+    dx = np.maximum(np.maximum(r - x, x - (w - r)), 0)
+    dy = np.maximum(np.maximum(r - y, y - (h - r)), 0)
+    inside = (dx * dx + dy * dy) <= r * r
+    return inside.reshape(h, ss, w, ss).mean((1, 3))
+
+
+def float_atlas(old, line=LINE, line_alpha=LINE_ALPHA):
+    """New atlas array from the old one: plate and outline cells redrawn, battery cell kept.
+    line: edge width (NS1 px); line_alpha: its coverage, for an edge thinner than a pixel."""
+    a = old.copy()
+    a[0:208, 0:440] = 0                       # both cells and the old drawings' bleed around them
+    x, y, w, h = PLATE
+    outer = _rounded(w, h, FLOAT_R)
+    a[y:y + h, x:x + w] = np.round(outer * FLOAT_ALPHA)
+    x, y, w, h = OUTLINE
+    l = line
+    iw, ih = int(round(w - 2 * l)), int(round(h - 2 * l))
+    big = np.zeros((h * 4, w * 4))
+    o = int(round(l * 4))
+    big[o:o + ih * 4, o:o + iw * 4] = _rounded(iw * 4, ih * 4, (FLOAT_R - l) * 4, ss=2)
+    inner = big.reshape(h, 4, w, 4).mean((1, 3))
+    a[y:y + h, x:x + w] = np.round(np.clip(outer - inner, 0, 1) * 255 * line_alpha)
+    return a.astype(np.uint8)
+
+
+def float_texture(b, **kw):
+    from PIL import Image
+    a = float_atlas(np.array(Image.open(ASSET).convert('L')), **kw)
+    t = bntx.texture(b, TEX)
+    bh = t['layout'] & 7
+    return bntx.repack(b, {TEX: (texcodec.bc5(a, a, 1 << bh), AW, AH, bh, None, None)})
+
+
+def float_layout(lyt):
+    parts = flyt.parts(lyt)
+    p = flyt.pane(parts, 'N_Pos', ('pan1',))
+    x, y, z = flyt.translate(p)
+    assert (x, y) == (-640.0, 316.0), (x, y)
+    flyt.set_translate(p, x + FLOAT_X, y - FLOAT_Y, z)
+    return flyt.rebuild(lyt, parts)
+
+
+def float_position_anim(anim):
+    """OvnBaseNml_Position: N_Pos y keys 228 / 316 -> FLOAT_Y lower."""
+    from struct import pack
+    out = anim
+    for v in (228.0, 316.0):
+        key = pack('<f', v)
+        assert out.count(key) >= 1, v
+        out = out.replace(key, pack('<f', v - FLOAT_Y))
+    return out

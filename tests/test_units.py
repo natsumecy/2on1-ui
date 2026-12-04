@@ -1,0 +1,142 @@
+"""Unit tests that need no console files."""
+import json
+import os
+import random
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from twoonone import __main__ as cli, build, ns2inputs  # noqa: E402
+from twoonone.formats import texcodec, usd, yaz0  # noqa: E402
+from twoonone.patches import cursor, digits, palette, toast  # noqa: E402
+
+HEADER = b'Yaz0' + bytes(12)
+
+
+class Yaz0(unittest.TestCase):
+    def test_round_trip(self):
+        rnd = random.Random(1)
+        for data in (b'', b'a', bytes(1000), bytes(rnd.randrange(4) for _ in range(5000)),
+                     bytes(rnd.randrange(256) for _ in range(3000))):
+            for pack in (yaz0.compress, yaz0.store):
+                self.assertEqual(yaz0.decompress(pack(data, HEADER)), data)
+
+    def test_compress_shrinks_repeats(self):
+        data = b'abcdefgh' * 500
+        self.assertLess(len(yaz0.compress(data, HEADER)), len(data) // 10)
+
+
+class UserData(unittest.TestCase):
+    def test_round_trip(self):
+        ents = [['C_W', usd.INT, [98, 98, 98, 98]], ['S_RoundRadius', usd.FLOAT, [10.5]], ['Name', usd.STRING, 'x']]
+        self.assertEqual(usd.parse(usd.build(ents)), ents)
+
+    def test_setkey(self):
+        e = usd.round_radius(7.0)([['C_W', usd.INT, [9, 0, 0, 0]]])
+        self.assertEqual(usd.get(e, 'S_RoundRadius'), [7.0])
+        self.assertEqual(usd.get(e, 'C_W'), [9, 0, 0, 0])
+
+
+class Palette(unittest.TestCase):
+    def table(self):
+        return bytes([1, 0, 2, 4]) + bytes(range(32))
+
+    def test_get_edit(self):
+        t = palette.edit(self.table(), {(palette.DARK, 3): (10, 20, 30), (palette.LIGHT, 1): (1, 2, 3, 4)})
+        self.assertEqual(palette.get(t, palette.DARK, 3), (10, 20, 30, 255))
+        self.assertEqual(palette.get(t, palette.LIGHT, 1), (1, 2, 3, 4))
+        self.assertEqual(palette.get(t, palette.LIGHT, 2), palette.get(self.table(), palette.LIGHT, 2))
+
+    def test_bounds(self):
+        with self.assertRaises(AssertionError):
+            palette.get(self.table(), 2, 1)
+        with self.assertRaises(AssertionError):
+            palette.get(self.table(), 0, 0)
+
+
+class Toast(unittest.TestCase):
+    def setUp(self):
+        from PIL import Image
+        self.old = np.array(Image.open(toast.ASSET).convert('L'))
+
+    def test_thin_edge_is_one_pixel(self):
+        a = toast.float_atlas(self.old)
+        x, y, w, h = toast.OUTLINE
+        mid = a[y:y + h, x + w // 2]
+        self.assertEqual(mid[0], round(255 * toast.LINE_ALPHA))
+        self.assertEqual(mid[1], 0)
+        self.assertEqual(mid[-1], round(255 * toast.LINE_ALPHA))
+
+    def test_plate_alpha_and_corner(self):
+        a = toast.float_atlas(self.old)
+        x, y, w, h = toast.PLATE
+        self.assertEqual(a[y + h // 2, x + w // 2], toast.FLOAT_ALPHA)
+        self.assertEqual(a[y, x], 0)                                  # rounded corner is clear
+
+    def test_battery_cell_kept(self):
+        a = toast.float_atlas(self.old)
+        x, y, w, h = toast.BATTERY
+        self.assertTrue((a[y:y + h, x:x + w] == self.old[y:y + h, x:x + w]).all())
+
+
+class Ns2Textures(unittest.TestCase):
+    def test_bc4_channel_mapping(self):
+        """White picture whose alpha comes from the red channel (mapping 1, 1, 1, R)."""
+        img = np.zeros((8, 8), np.uint8)
+        img[2:6, 1:7] = 255
+        data = b''.join(texcodec.bc4_block(img[by:by + 4, bx:bx + 4].reshape(16))
+                        for by in (0, 4) for bx in (0, 4))
+        t = dict(fmt=0x1d01, w=8, h=8, tile=1, layout=0, size=len(data), data=0, comp=0x02010101)
+        try:
+            rgba = ns2inputs.decode(data, t)
+        except ImportError:
+            self.skipTest('texture2ddecoder not installed')
+        self.assertTrue((rgba[..., :3] == 255).all())
+        self.assertTrue((rgba[..., 3] == img).all())
+
+    def test_find(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'x', 'romfs', 'Font2')
+            os.makedirs(p)
+            open(os.path.join(p, 'Font.Nin_Ounce_NVN2.bfarc.zs'), 'wb').close()
+            self.assertTrue(ns2inputs.find(d, ns2inputs.FONT).endswith('Font.Nin_Ounce_NVN2.bfarc.zs'))
+            self.assertIsNone(ns2inputs.find(d, ns2inputs.ICONS_ARCHIVE))
+            with self.assertRaises(FileNotFoundError):
+                ns2inputs.extract(d, os.path.join(d, 'out'))
+
+
+class PackagedData(unittest.TestCase):
+    def test_targets(self):
+        t = json.load(open(build.TARGETS))
+        paths = [e['path'] for e in t['archives'] + t['files']]
+        self.assertEqual(len(paths), len(set(paths)))
+        for e in t['archives'] + t['files']:
+            self.assertRegex(e['path'], r'^[0-9A-F]{16}/romfs/')
+            self.assertRegex(e['stock_sha1'], r'^[0-9a-f]{40}$')
+        self.assertTrue(all(e['path'].endswith('.szs') for e in t['archives']))
+
+    def test_digit_corrections(self):
+        for w, h in ((14, 240), (28, 480)):
+            self.assertEqual(digits.correction(w, h).shape, (h, w))
+        self.assertEqual(sorted(digits._place()), list(range(10)))
+
+    def test_rainbow(self):
+        img = cursor.rainbow_image(16)
+        self.assertEqual(img.shape, (16, 16, 3))
+        self.assertEqual(len(cursor.RAINBOW), 36)
+
+
+class CommandLine(unittest.TestCase):
+    def test_check_missing_stock(self):
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(['check', '--ns1', d]), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()
