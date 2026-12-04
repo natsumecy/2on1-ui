@@ -66,6 +66,7 @@ NEXT = [
     home.title_font,                              # v262
     home.nav_names,                               # v263-264
     colours.accent_borders,                       # v268
+    dialogs.dialog_line_1px,                      # v269
 ]
 
 FINAL = [
