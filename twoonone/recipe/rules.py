@@ -55,8 +55,8 @@ def pre(rel, files):
     if rel == NOTIFICATION:
         files['blyt/NtfBtnSquareList.bflyt'] = notification.card(files['blyt/NtfBtnSquareList.bflyt'])
         files['anim/NtfBtnSquareList_ModeFilter.bflan'] = notification.mode_filter(files['anim/NtfBtnSquareList_ModeFilter.bflan'])
-        files['blyt/TextH1Ntf.bflyt'] = notification.header(files['blyt/TextH1Ntf.bflyt'])
-        if config.has_ns2():
+        if config.has_ns2():                   # header icon: one picture (stock: mirrored half + badge)
+            files['blyt/TextH1Ntf.bflyt'] = notification.header(files['blyt/TextH1Ntf.bflyt'])
             files['timg/__Combined.bntx'] = notification.header_icon(
                 files['timg/__Combined.bntx'], os.path.join(config.CONFIG['inputs_dir'], 'ns2-nav/png/Icon80News_A.png'))
     if rel == ENTRANCE:

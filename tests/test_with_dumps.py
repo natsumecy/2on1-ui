@@ -63,6 +63,12 @@ class BasicBuild(unittest.TestCase):
                     continue
                 got = sarc.read(_dec(open(os.path.join(out, rel), 'rb').read()))
                 st = sarc.read(_dec(open(os.path.join(NS1, rel[len('atmosphere/contents/'):]), 'rb').read()))
+                if rel.endswith('/Notification.szs'):           # the header icon's panes stay stock
+                    pg, ps = flyt.parts(got['blyt/TextH1Ntf.bflyt']), flyt.parts(st['blyt/TextH1Ntf.bflyt'])
+                    for n in ('P_PictNtf_00', 'P_PictNtf_01'):
+                        a, b = flyt.pane(pg, n, ('pic1',)), flyt.pane(ps, n, ('pic1',))
+                        self.assertEqual((a[0] & 1, a[2], flyt.size(a), bytes(a[96:128])),
+                                         (b[0] & 1, b[2], flyt.size(b), bytes(b[96:128])), n)
                 for k, v in got.items():
                     if k.endswith('.bntx'):
                         for t in bntx.textures(v):
