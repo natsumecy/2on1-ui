@@ -49,8 +49,6 @@ def pre(rel, files):
     if rel in (MINISET, SLEEPMENU):
         files['blyt/MinCursor.bflyt'] = min_cursor.cursor(files['blyt/MinCursor.bflyt'])
         files['timg/__Combined.bntx'] = min_cursor.texture(files['timg/__Combined.bntx'])
-    if rel == MINISET:
-        files['blyt/MinSliderCursor.bflyt'] = min_cursor.slider_cursor(files['blyt/MinSliderCursor.bflyt'])
     if rel == MYPAGE:
         files['blyt/FrdBtnList.bflyt'] = mypage.card_base(files['blyt/FrdBtnList.bflyt'])
     if rel == NOTIFICATION:
@@ -68,7 +66,6 @@ def pre(rel, files):
         ttf = _hud_font()
         w, h = (14, 240) if rel == MINISET else (28, 480)
         files['timg/__Combined.bntx'] = digits.texture(files['timg/__Combined.bntx'], ttf, w, h)
-    settings.baked_borders(rel, files)
     return files
 
 

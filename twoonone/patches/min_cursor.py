@@ -3,9 +3,8 @@
 The overlay program's older shaders ignore S_RoundRadius, so the rounded cursor is a texture:
 Cursor_00^t becomes a 386 x 76 ring (our asset assets/cursor/frame.png, 4 px stroke, outer
 corner radius 12) drawn by the top edge pane P_T stretched over the whole cursor; the other
-three edges are hidden. The ring is coloured by vertex colours in the first gradient-cursor
-colours (palette bindings off); the slider knob cursor is a fixed NS1 cyan (both from the early
-prototype, kept until the cursor is unified with the current one).
+three edges are hidden. The ring is coloured by vertex colours in the cursor gradient (palette
+bindings off); v222 turns it with the rainbow, and the slider knob cursor too (slider_rainbow).
 """
 import os
 from struct import pack, pack_into
@@ -16,11 +15,11 @@ from ..formats import bntx, flyt, texcodec, usd
 
 ASSET = os.path.join(os.path.dirname(__file__), '..', 'assets', 'cursor', 'frame.png')
 TEX, W, H = 'Cursor_00^t', 386, 76
-OLD_GRADIENT = bytes.fromhex('0066ffff8877ffffeeffffffff8ac6ff')    # TL TR BL BR
-EDGE_VTX = {'P_R': bytes.fromhex('8877ffffff8ac6ff8877ffffff8ac6ff'),  # the hidden edges' share of it
-            'P_B': bytes.fromhex('8877ffff0066ffff8877ffff0066ffff'),
-            'P_L': bytes.fromhex('eeffffff0066ffffeeffffff0066ffff')}
-NS1_CYAN = bytes([28, 210, 249])
+# the cursor gradient (patches.cursor.GRADIENT, TL TR BL BR) and the hidden edges' share of it
+GRADIENT = bytes.fromhex('0e81ffffa591ffffe1ffffffffbee1ff')
+EDGE_VTX = {'P_R': bytes.fromhex('a591ffffffbee1ffa591ffffffbee1ff'),
+            'P_B': bytes.fromhex('a591ffff0e81ffffa591ffff0e81ffff'),
+            'P_L': bytes.fromhex('e1ffffff0e81ffffe1ffffff0e81ffff')}
 
 
 def texture(b):
@@ -56,7 +55,7 @@ def cursor(lyt):
     top[:4] = bytes.fromhex('0100ff04')
     flyt.set_translate(top, 0.0, 0.0, 0.0)
     flyt.set_size(top, float(W), float(H))
-    top[flyt.VERTEX_COLORS:flyt.VERTEX_COLORS + 16] = OLD_GRADIENT
+    top[flyt.VERTEX_COLORS:flyt.VERTEX_COLORS + 16] = GRADIENT
     pack_into('<H', top, flyt.MATERIAL, mi)
     top[flyt.MATERIAL + 2] = 1                              # one texture -> one UV set
     del top[flyt.UVS + 32:]
@@ -68,14 +67,6 @@ def cursor(lyt):
         p[0] &= ~1
         p[flyt.VERTEX_COLORS:flyt.VERTEX_COLORS + 16] = vtx
     return usd.edit_layout(flyt.rebuild(lyt, parts), {n: usd.bind([0]) for n in EDGE_VTX})
-
-
-def slider_cursor(lyt):
-    parts = flyt.parts(lyt)
-    m = next(p for t, p in parts if t == 'mat1')
-    off = dict(flyt.materials(parts))['P_Cursor']
-    m[off + 36:off + 44] = NS1_CYAN + b'\x00' + NS1_CYAN + b'\xff'
-    return usd.edit_layout(flyt.rebuild(lyt, parts), {'P_Cursor': usd.bind([0])})
 
 
 # ---- the rotating rainbow (v222) ------------------------------------------------------------------

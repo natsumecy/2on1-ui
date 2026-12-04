@@ -104,58 +104,26 @@ def meter(lyt):
     return usd.edit_layout(flyt.rebuild(lyt, parts), {'P_MeterBase': shell})
 
 
-# ---- accent baked into borders (the early prototype; still in the output) ----------------------
-
-NS1_CYAN = [28 / 255, 210 / 255, 249 / 255, 1.0]
-BAKED_BORDERS = {  # archive: {layout: [panes]}
-    '0100000000001000/romfs/lyt/Set.szs': {
-        'blyt/IllustMigUser.bflyt': ['P_MypEmp'],
-        'blyt/SetCntControllerStickCheck.bflyt': ['P_LineRoundActive'],
-        'blyt/SetCntControllerStickCorrect.bflyt': ['P_LineRoundActive_%02d' % i for i in range(5)],
-    },
-    '0100000000001000/romfs/lyt/common.szs': {
-        'blyt/BtnCenterPlateHelp.bflyt': ['P_00'],
-        'blyt/VgcMessageBalloon.bflyt': ['P_BalloonBase'],
-        'blyt/VgcPairing.bflyt': ['P_PairingAreaLine'],
-    },
-}
-
-
-def _baked_border(e):
-    e = usd.setkey(e, 'S_BorderColorSelect0', usd.INT, [0])
-    return usd.setkey(e, 'S_BorderColor0', usd.FLOAT, list(NS1_CYAN))
-
-
-def baked_borders(rel, files):
-    for k, panes in BAKED_BORDERS.get(rel, {}).items():
-        files[k] = usd.edit_layout(files[k], {p: _baked_border for p in panes})
-
-
 # ---- controller applet: find button, island cursor; footer line --------------------------------
 
-OLD_GRADIENT = bytes.fromhex('0066ffff8877ffffeeffffffff8ac6ff')   # TL TR BL BR, the first gradient cursor
-NS1_CYAN_RGBA = bytes([28, 210, 249, 255])
-
-
 def find_button(lyt):
-    """CtrlBtnFind: press highlights in a fixed NS1 cyan, inner cursor in the first gradient."""
+    """CtrlBtnFind: the inner cursor in the cursor gradient (vertex colours, palette binding and
+    border colour off). (The early prototype also had the press highlights in a fixed NS1 cyan;
+    the controller applet is rebuilt from stock with accent bindings later, which drops that.)"""
+    from .cursor import GRADIENT
     parts = flyt.parts(lyt)
     mats = dict(flyt.materials(parts))
     m = next(p for t, p in parts if t == 'mat1')
-    for name in ('P_BtnDecideKey', 'P_BtnTouch'):
-        m[mats[name] + 40:mats[name] + 44] = NS1_CYAN_RGBA
     o = mats['P_InnerCursor']
     m[o + 36:o + 40] = b'\xff\xff\xff\x00'
     cur = flyt.pane(parts, 'P_InnerCursor', ('pic1',))
-    cur[flyt.VERTEX_COLORS:flyt.VERTEX_COLORS + 16] = OLD_GRADIENT
-    out = flyt.rebuild(lyt, parts)
-    unbind = lambda e: usd.setkey(e, 'C_W', usd.INT, [0, 0, 0, 0])
+    cur[flyt.VERTEX_COLORS:flyt.VERTEX_COLORS + 16] = GRADIENT
 
     def cursor(e):
-        e = unbind(e)
+        e = usd.setkey(e, 'C_W', usd.INT, [0, 0, 0, 0])
         e = usd.setkey(e, 'S_BorderColorSelect0', usd.INT, [0])
         return usd.setkey(e, 'S_BorderColor0', usd.FLOAT, [0.0, 0.0, 0.0, 0.0])
-    return usd.edit_layout(out, {'P_BtnDecideKey': unbind, 'P_BtnTouch': unbind, 'P_InnerCursor': cursor})
+    return usd.edit_layout(flyt.rebuild(lyt, parts), {'P_InnerCursor': cursor})
 
 
 def island_cursor(lyt):

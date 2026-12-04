@@ -521,6 +521,18 @@ NAV_SELECT = ((250, 250, 250), (65, 65, 65))       # 6: nav focus base, drawn at
 LOCK_COLUMN = {0: 224, 1: 38}              # successor lock column grey, light / dark (measured)
 
 
+def accent_borders(A, ctx):
+    """(v268) Borders drawn in the NS1 accent (S_BorderColorSelect0 18 / 77: stick ring, transfer
+    illustration, help plate, pairing area and balloons, QR frames) take the successor accent 92 and
+    so follow the light / dark theme. (Six of them had NS1 cyan baked in since the early prototype.)"""
+    for f in A.values():
+        for k, v in list(f.items()):
+            if k.endswith('.bflyt') and b'S_BorderColorSelect0' in v:
+                new = accent.remap_borders(v)
+                if new != v:
+                    f[k] = new
+
+
 def color_table(stock, ctx):
     """The system palette (patches.palette). Palette 5 in the dark theme becomes the successor
     background: qlaunch also clears the screen with it, which showed as a one-frame grey flash

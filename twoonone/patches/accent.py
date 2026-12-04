@@ -7,6 +7,7 @@ binding stays, so the colour follows the light / dark theme.
 - remap(lyt): every pane's own user data (only panes with a C_W binding, as the system reads it).
 - remap_all(lyt): C_W and C_B of every pane (programs taken over from stock wholesale).
 - remap_parts(lyt): the per-pane overrides embedded in part instances (prt1).
+- remap_borders(lyt): border colour palette selects (S_BorderColorSelect0) in the family.
 - rebind_baked(lyt, stock_panes): panes with no stock counterpart whose binding was removed
   and whose colour was baked to the NS1 accent: bound to ACCENT_ID again, baked colour -> white.
 All edits are in place (sizes unchanged).
@@ -145,4 +146,20 @@ def rebind_baked(lyt, stock_panes):
                 for k in range(o, o + n, 4):
                     if bytes(v[k:k + 3]) == NS1_ACCENT:
                         v[k:k + 3] = b'\xff\xff\xff'
+    return bytes(v)
+
+
+def remap_borders(lyt):
+    """S_BorderColorSelect0 of every pane's user data: NS1 accent family -> ACCENT_ID (in place)."""
+    v = bytearray(lyt)
+    for a, tag in _sections(bytes(v)):
+        if tag != 'usd1':
+            continue
+        c = a + 8
+        for i in range(unpack_from('<H', v, c)[0]):
+            e = c + 4 + 12 * i
+            no, do, cnt, typ = unpack_from('<IIHB', v, e)
+            if typ == 1 and cnt == 1 and flyt.c_string(v, e + no) == 'S_BorderColorSelect0':
+                if unpack_from('<i', v, e + do)[0] in FAMILY:
+                    pack_into('<i', v, e + do, ACCENT_ID)
     return bytes(v)
