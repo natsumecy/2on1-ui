@@ -37,12 +37,13 @@ time.
   extracted RomFS folders (any folder structure; it is searched). Four files are used:
   the HUD font (`Font2/Font.Nin_Ounce_NVN2.bfarc.zs`), the system and overlay
   sound archives (`Sound/Resource/Static.{SystemApplet,OverlayApplet}.500.bars.zs`)
-  and the HOME layout archive with the navigation icons
+  and the HOME layout archive with the navigation and game card icons
   (`UI/Layout2Archive/Boot.SystemApplet.500.Nin_Ounce_NVN2.blarc.zs`).
   Without them you get the **basic build**: layouts, corners, colours, cursors,
   dialogs, the lock screen, notifications and the All Software button all change
   as usual, but the navigation and screen-header icons (and their press
-  animations), the clock / battery digits and the sounds stay stock.
+  animations), the physical game card icon beside the game title, the clock /
+  battery digits and the sounds stay stock.
 
 ## Build
 

@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from twoonone import __main__ as cli, build, ns2inputs  # noqa: E402
 from twoonone.formats import texcodec, usd, yaz0  # noqa: E402
-from twoonone.patches import cursor, digits, palette, toast  # noqa: E402
+from twoonone.patches import cursor, digits, game_card, palette, toast  # noqa: E402
 
 HEADER = b'Yaz0' + bytes(12)
 
@@ -127,6 +127,32 @@ class PackagedData(unittest.TestCase):
         img = cursor.rainbow_image(16)
         self.assertEqual(img.shape, (16, 16, 3))
         self.assertEqual(len(cursor.RAINBOW), 36)
+
+
+class GameCard(unittest.TestCase):
+    def test_round_solid(self):
+        a = np.zeros((64, 64), np.uint8)
+        a[8:56, 12:52] = 255
+        r = game_card.round_mono(a)
+        self.assertEqual(r[8, 12], 0)                                  # corner cut
+        self.assertEqual(r[32, 32], 255)
+        self.assertEqual(r[8, 32], 255)                                # straight edge kept
+
+    def test_round_stroke(self):
+        a = np.zeros((64, 64), np.uint8)
+        a[8:56, 12:52] = 255
+        a[12:52, 16:48] = 0                                            # 4 px frame
+        r = game_card.round_mono(a)
+        self.assertEqual(r[8, 12], 0)
+        self.assertEqual(r[32, 32], 0)                                 # inside stays clear
+        self.assertEqual(r[8, 32], 255)
+
+    def test_bc4_round_trip(self):
+        from twoonone.formats import texcodec
+        a = np.zeros((8, 8), np.uint8)
+        a[2:6, 1:7] = 255
+        lin = b''.join(texcodec.bc4_block(a[y:y + 4, x:x + 4].reshape(16)) for y in (0, 4) for x in (0, 4))
+        self.assertTrue((texcodec.bc4_decode(lin, 8, 8) == a).all())
 
 
 class CommandLine(unittest.TestCase):

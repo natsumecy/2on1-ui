@@ -9,6 +9,7 @@ inputs folder the build reads:
     snd/Static.SystemApplet.500.bars             HOME / My Page sounds
     snd/Static.OverlayApplet.500.bars            notification / quick settings sounds
     ns2-nav/png/Icon80<name>_A.png               nav icons, 80 x 80 white on transparent
+    ns2-nav/png/HomeBalloonCard<name>.png        title balloon game card icons, 72 x 72
 
 Usage: python -m twoonone.ns2inputs <successor romfs dump> <inputs folder>
 """
@@ -28,7 +29,7 @@ ICONS = ('Album', 'AlbumFill', 'Cmenu', 'CmenuFill', 'Ctrl', 'News', 'NewsFill',
          'ShopFill', 'Sleep', 'Splay', 'SplayFill', 'Vgc')
 
 # BNTX texture formats used by the icons: format id >> 8 -> (decoder, block size, bytes per block)
-_FORMATS = {0x1d: ('bc4', 4, 8), 0x1e: ('bc5', 4, 16)}
+_FORMATS = {0x1d: ('bc4', 4, 8), 0x1e: ('bc5', 4, 16), 0x2d: ('astc', 4, 16)}
 
 
 def _zstd(raw):
@@ -92,7 +93,8 @@ def decode(b, t):
     wb, hb = -(-t['w'] // blk), -(-t['h'] // blk)
     raw = b[t['data']:t['data'] + t['size']]
     lin = raw if t['tile'] == 1 else _deswizzle(raw, wb, hb, bpe, 1 << (t['layout'] & 7))
-    px = np.frombuffer(getattr(t2d, 'decode_' + kind)(lin, wb * blk, hb * blk), np.uint8)
+    args = (blk, blk) if kind == 'astc' else ()
+    px = np.frombuffer(getattr(t2d, 'decode_' + kind)(lin, wb * blk, hb * blk, *args), np.uint8)
     px = px.reshape(hb * blk, wb * blk, 4)[:t['h'], :t['w'], [2, 1, 0, 3]]     # BGRA -> RGBA
     src = [np.zeros(px.shape[:2], np.uint8), np.full(px.shape[:2], 255, np.uint8)] + [px[..., i] for i in range(4)]
     return np.stack([src[(t['comp'] >> (8 * i)) & 0xff] for i in range(4)], -1)
@@ -103,6 +105,18 @@ def nav_icons(blarc):
     b = sarc.read(_zstd(blarc) if blarc[:4] != b'SARC' else blarc)['__Combined.bntx']
     ts = _textures(b)
     return {n: decode(b, ts['Icon80%s_A' % n]) for n in ICONS}
+
+
+# the title balloon's game card (physical card in / out in colour, its outline, the dashed slot)
+CARDS = ('HomeBalloonCard01In', 'HomeBalloonCard01Out', 'HomeBalloonCardInOutline',
+         'HomeBalloonCardOutOutline', 'HomeBalloonCardDashline')
+
+
+def game_cards(blarc):
+    """{name: RGBA array} of the game card icons in the same archive."""
+    b = sarc.read(_zstd(blarc) if blarc[:4] != b'SARC' else blarc)['__Combined.bntx']
+    ts = _textures(b)
+    return {n: decode(b, ts[n]) for n in CARDS}
 
 
 def extract(root, out):
@@ -128,6 +142,10 @@ def extract(root, out):
         buf = io.BytesIO()
         Image.fromarray(rgba, 'RGBA').save(buf, 'PNG')
         put('ns2-nav/png/Icon80%s_A.png' % n, buf.getvalue())
+    for n, rgba in game_cards(open(found[ICONS_ARCHIVE], 'rb').read()).items():
+        buf = io.BytesIO()
+        Image.fromarray(rgba, 'RGBA').save(buf, 'PNG')
+        put('ns2-nav/png/%s.png' % n, buf.getvalue())
     return written
 
 

@@ -54,7 +54,8 @@ class BasicBuild(unittest.TestCase):
     """Without the successor files: the successor's icons, digits and sounds stay stock."""
 
     def test_build(self):
-        stock_tex = ('RdtIcoNews_00_Home^s', 'RdtIcoSet^s', 'IcoSet_64^t', 'EntIcoNews_00^s', 'OceanFontNumL^d')
+        stock_tex = ('RdtIcoNews_00_Home^s', 'RdtIcoSet^s', 'IcoSet_64^t', 'EntIcoNews_00^s', 'OceanFontNumL^d',
+                     'IcoGameCard_P_In^w', 'IcoGameCard_P_OutLine^t')
         with tempfile.TemporaryDirectory() as out:
             written = build.build(NS1, None, out)
             self.assertFalse(any(w.endswith(('.raw', 'qlaunch.bfsar')) for w in written))

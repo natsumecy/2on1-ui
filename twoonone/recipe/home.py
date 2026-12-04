@@ -558,3 +558,22 @@ def nav_names(A, ctx):
         flyt.set_translate(p, x, NAV_TIP_Y, z)
         pack_into('<2f', p, flyt.SCALE, NAV_TIP_SCALE, NAV_TIP_SCALE)
         f[k] = flyt.rebuild(f[k], ps)
+
+
+def game_card_icons(A, ctx):
+    """(v270) The game card icon beside the title (patches.game_card): the physical card, its outline
+    and the dashed slot become the successor's rounded ones (needs the successor inputs); the
+    virtual card silhouettes get rounded corners in every build."""
+    import os
+    from .. import config
+    from ..patches import game_card
+    for rel in (HOME, FLAUNCH):
+        f = A[rel]
+        b = game_card.mono_textures(f['timg/__Combined.bntx'])
+        if config.has_ns2():
+            d = os.path.join(config.CONFIG['inputs_dir'], 'ns2-nav', 'png')
+            if not os.path.exists(os.path.join(d, 'HomeBalloonCard01In.png')):
+                raise FileNotFoundError('the inputs folder predates the game card icons: run '
+                                        '`python -m twoonone inputs` again')
+            b = game_card.ns2_textures(b, d)
+        f['timg/__Combined.bntx'] = b

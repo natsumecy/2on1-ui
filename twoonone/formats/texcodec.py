@@ -85,3 +85,22 @@ def bc3(rgb, alpha, bh):
         for x in range(w // 4):
             out.append(bc4_block(alpha[y * 4:y * 4 + 4, x * 4:x * 4 + 4]) + bc1_block(rgb[y * 4:y * 4 + 4, x * 4:x * 4 + 4]))
     return swizzle(b''.join(out), w // 4, h // 4, 16, bh)
+
+
+def bc4_decode(lin, w, h):
+    """uint8 (h, w) array from linear (deswizzled) BC4 blocks."""
+    import numpy as np
+    out = np.zeros((h, w), np.uint8)
+    k = 0
+    for by in range(h // 4):
+        for bx in range(w // 4):
+            a0, a1 = lin[k], lin[k + 1]
+            bits = int.from_bytes(lin[k + 2:k + 8], 'little')
+            if a0 > a1:
+                pal = [a0, a1] + [((7 - i) * a0 + i * a1) // 7 for i in range(1, 7)]
+            else:
+                pal = [a0, a1] + [((5 - i) * a0 + i * a1) // 5 for i in range(1, 5)] + [0, 255]
+            for p in range(16):
+                out[by * 4 + p // 4, bx * 4 + p % 4] = pal[(bits >> (3 * p)) & 7]
+            k += 8
+    return out
