@@ -78,6 +78,7 @@ NEXT = [
     overlay.toast_three_slice,                    # v279
     overlay.toast_slices_down,                    # v280
     overlay.charging_bolt_outline,                # v281
+    overlay.toast_linear_alpha,                   # v282
 ]
 
 FINAL = [

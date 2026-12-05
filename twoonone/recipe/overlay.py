@@ -160,3 +160,15 @@ def charging_bolt_outline(A, ctx):
     from ..patches import overlay_icons as O
     f = A[OVERLAY]
     f['timg/__Combined.bntx'] = O.stock_icons(f['timg/__Combined.bntx'], ctx.stock(OVERLAY)['timg/__Combined.bntx'])
+
+
+def toast_linear_alpha(A, ctx):
+    """(v282) Pop-up plate at 211 and its 1 px edge in plain (linear) texture alpha, the slices beside
+    P_Base so the code's ~0.76 on P_Base leaves them alone (v274-v281 read 0.70 with soft edges;
+    patches.toast). The battery pop-up shares the atlas."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = toast.linear_edge_texture(f['timg/__Combined.bntx'], toast.PLATE_ALPHA / 255,
+                                                          toast.EDGE_W_1PX)
+    f['blyt/OvnBaseNml.bflyt'] = toast.slices_beside(f['blyt/OvnBaseNml.bflyt'])
+    f['anim/OvnBaseNml_BaseSize.bflan'] = toast.slices_beside_anim(f['anim/OvnBaseNml_BaseSize.bflan'])

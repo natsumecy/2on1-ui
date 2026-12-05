@@ -466,3 +466,68 @@ def slices_down(lyt):
         assert y == 0.0
         flyt.set_translate(p, x, -PLATE_H / 2, z)
     return flyt.rebuild(lyt, parts)
+
+
+# ---- v282: linear texture alpha, slices beside P_Base -----------------------------------------------
+# Measured on a capture-card shot (v281, light HOME 238): the plate read 71 = 0.70 with texture alpha
+# 235, and v273's 211 had read 0.63: texture alpha is linear and the pop-up multiplies P_Base (and
+# its children, v279) by about 0.76 from code (G_BaseAlpha). v274's sRGB "compensation" was wrong: it
+# made the plate merely 0.92 x 0.76 and spread the edge's partial pixels (1/3 coverage drawn at 0.65),
+# so the edge read soft and wide and its corners heavy. The atlas now holds the plain values and the
+# slices sit beside P_Base (under N_Base, its anchor: top edge, centred across), moved by BaseSize
+# with P_Base's own keys plus their offsets.
+def linear_edge_atlas(old, plate_opacity, width):
+    a = old.copy()
+    a[0:208, 0:440] = 0
+    x, y, w, h = PLATE
+    outer = _rrect(w, h, 0, 0, w, h, FLOAT_R)
+    inner = _rrect(w, h, width, width, w - 2 * width, h - 2 * width, FLOAT_R - width)
+    ring = np.clip(outer - inner, 0, 1)
+    free = 1 - ring
+    plate = np.where(free > 1e-3, plate_opacity * inner / np.maximum(free, 1e-3), 0)
+    a[y:y + h, x:x + w] = np.round(np.clip(plate, 0, plate_opacity) * 255)
+    x, y = OUTLINE[:2]
+    a[y:y + h, x:x + w] = np.round(ring * 255)
+    return a.astype(np.uint8)
+
+
+def linear_edge_texture(b, plate_opacity, width):
+    from PIL import Image
+    a = linear_edge_atlas(np.array(Image.open(ASSET).convert('L')), plate_opacity, width)
+    t = bntx.texture(b, TEX)
+    bh = t['layout'] & 7
+    return bntx.repack(b, {TEX: (texcodec.bc5(a, a, 1 << bh), AW, AH, bh, None, None)})
+
+
+def slices_beside(lyt):
+    parts = flyt.parts(lyt)
+    i = flyt.find(parts, 'pic1', 'P_Base')
+    base = parts[i][1]
+    base[0] &= ~2
+    bx, by, _ = flyt.translate(base)
+    assert base[1] == 4 and (bx, by) == (210.0, 44.0)
+    moved = []
+    for name in SLICES:
+        j = flyt.find(parts, 'pic1', name)
+        t, p = parts.pop(j)
+        x, y, z = flyt.translate(p)
+        p[1] = base[1]
+        flyt.set_translate(p, bx + x, by, z)
+        moved.append((t, p))
+    j = flyt.find(parts, 'pic1', 'P_ToastOutline')
+    parts[j:j] = moved
+    return flyt.rebuild(lyt, parts)
+
+
+def slices_beside_anim(anim):
+    pai, table, ents = flan.entries(anim)
+    base = next(e for e in ents if flan.entry_name(e) == 'P_Base')
+    xs, widths = _curve_keys(base, flan.TX), _curve_keys(base, flan.W)
+    assert [k[0] for k in xs] == [k[0] for k in widths]
+    out = [e for e in ents if flan.entry_name(e) not in SLICES]
+    for name in SLICES:
+        part = name[-1]
+        tx = [(f, cx + _slice_geom(part, w)[0], 0.0) for (f, cx, _), (_, w, _) in zip(xs, widths)]
+        ws = [(f, _slice_geom(part, w)[1], 0.0) for f, w, _ in widths]
+        out.append(flan.flpa(name, [(flan.TX, tx), (flan.W, ws)]))
+    return flan.with_entries(anim, pai, table, out)
