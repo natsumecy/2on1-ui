@@ -531,3 +531,8 @@ def slices_beside_anim(anim):
         ws = [(f, _slice_geom(part, w)[1], 0.0) for f, w, _ in widths]
         out.append(flan.flpa(name, [(flan.TX, tx), (flan.W, ws)]))
     return flan.with_entries(anim, pai, table, out)
+
+
+# v283: v282 read 47 over 238 (0.80) for 211, a few per cent under the successor's 41 (0.83): the
+# atlas plate goes to 218 (the long-press menu's pane alpha stays PLATE_ALPHA, it measured 0.845).
+TOAST_PLATE_ALPHA = 218
