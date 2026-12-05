@@ -68,7 +68,8 @@ NEXT = [
     colours.accent_borders,                       # v268
     dialogs.dialog_line_1px,                      # v269
     home.game_card_icons,                         # v270
-    overlay.toast_darker_and_volume_track,        # v271
+    overlay.toast_darker_and_volume_track,        # v271-v273
+    overlay.miniset_plate,                        # v273
 ]
 
 FINAL = [

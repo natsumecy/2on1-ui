@@ -65,9 +65,22 @@ def toast_float(A, ctx):
 
 
 def toast_darker_and_volume_track(A, ctx):
-    """(v271, v272) Notification pop-up plate darker (alpha 212 -> 221, Ultrahand's; v271 232) and the volume bar's track the
+    """(v271-v273) Notification pop-up plate at the successor's opacity (211; v271 232, v272 221) and the volume bar's track the
     successor's grey, the fill's size (its black 2 px larger track had shown as a black rim)."""
     from ..patches import toast
     f = A[OVERLAY]
     f['timg/__Combined.bntx'] = toast.float_texture(f['timg/__Combined.bntx'], plate_alpha=toast.PLATE_ALPHA)
     f['blyt/OvnVolume.bflyt'] = toast.volume_track(f['blyt/OvnVolume.bflyt'])
+
+
+def miniset_plate(A, ctx):
+    """(v273) The long-press HOME menu's plate (MinBase P_Bg, black at pane alpha 240) at the same
+    opacity as the notification pop-up: the successor draws its quick settings panel and its
+    notifications alike (patches.toast PLATE_ALPHA)."""
+    from ..patches import toast
+    f = A[MINISET]
+    ps = flyt.parts(f['blyt/MinBase.bflyt'])
+    p = flyt.pane(ps, 'P_Bg', ('pic1',))
+    assert p[2] == 240, p[2]
+    p[2] = toast.PLATE_ALPHA
+    f['blyt/MinBase.bflyt'] = flyt.rebuild(f['blyt/MinBase.bflyt'], ps)
