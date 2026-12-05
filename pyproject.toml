@@ -11,10 +11,19 @@ requires-python = ">=3.11"
 dependencies = ["numpy", "Pillow"]
 
 [project.optional-dependencies]
-decode = ["texture2ddecoder"]
+decode = ["texture2ddecoder", "zstandard"]
+dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
 include = ["twoonone*"]
 
 [tool.setuptools.package-data]
 twoonone = ["assets/**/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F"]                      # pyflakes: undefined names, unused imports and variables
+per-file-ignores = { "__init__.py" = ["F401", "F403"] }

@@ -19,8 +19,8 @@ time.
 
 ## What you need
 
-- Python 3.11+ and `pip install .` (installs `numpy` and `Pillow`), plus
-  `pip install texture2ddecoder zstandard` for reading the successor's files.
+- Python 3.11+ and `pip install .` (installs `numpy` and `Pillow`), or
+  `pip install ".[decode]"` to also read the successor's files (`texture2ddecoder`, `zstandard`).
 - **First-generation stock files**, dumped from your console (e.g. with
   nxdumptool) and laid out as `<title id>/romfs/<path on the console>`:
 
@@ -63,8 +63,12 @@ the build uses, if you want to look at them.
 ## Tests
 
 ```sh
-python -m pytest tests
+pip install ".[decode,dev]"
+ruff check . && python -m pytest tests
 ```
+
+GitHub Actions runs the same on every push and pull request (Python 3.11–3.13), and fails if any
+file in a console format (archives, layouts, textures, sounds, fonts) is ever committed.
 
 `tests/test_units.py` needs nothing else. `tests/test_with_dumps.py` runs on
 your dumps when `TWOONONE_NS1` and `TWOONONE_NS2` are set (and compares with a

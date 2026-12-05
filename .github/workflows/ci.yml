@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install ".[decode,dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        run: python -m pytest -q tests
+      - name: Command line
+        run: python -m twoonone --help
+
+  content:
+    # The repository must never carry console files: fail on any tracked file in their formats.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: No console or successor files
+        run: |
+          bad=$(git ls-files | grep -iE '\.(szs|sarc|bntx|bflyt|bflan|bfsar|bfwav|bars|bwav|bfstm|bfttf|bfotf|ttf|otf|zs|blarc|buil|nca|nsp|xci|nro|bin|raw)$' || true)
+          if [ -n "$bad" ]; then echo "::error::console-format files are tracked:"; echo "$bad"; exit 1; fi
+          echo "ok: $(git ls-files | wc -l) tracked files, none in console formats"
