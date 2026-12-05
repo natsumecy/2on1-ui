@@ -319,9 +319,9 @@ def edge_atlas(old, plate_opacity, width=EDGE_W):
     return a.astype(np.uint8)
 
 
-def edge_texture(b, plate_opacity):
+def edge_texture(b, plate_opacity, width=EDGE_W):
     from PIL import Image
-    a = edge_atlas(np.array(Image.open(ASSET).convert('L')), plate_opacity)
+    a = edge_atlas(np.array(Image.open(ASSET).convert('L')), plate_opacity, width)
     t = bntx.texture(b, TEX)
     bh = t['layout'] & 7
     return bntx.repack(b, {TEX: (texcodec.bc5(a, a, 1 << bh), AW, AH, bh, None, None)})
@@ -337,3 +337,7 @@ def show_edge(lyt, grey):
     e[40:44] = bytes([grey] * 3 + [255])
     flyt.set_material(parts, mi, e)
     return flyt.rebuild(lyt, parts)
+
+
+# v276: one pixel wide (v275's 2 px at 1080p read as too thick on the console)
+EDGE_W_1PX = 1.0

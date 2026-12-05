@@ -106,3 +106,12 @@ def toast_edge(A, ctx):
     f['timg/__Combined.bntx'] = toast.edge_texture(f['timg/__Combined.bntx'], toast.PLATE_ALPHA / 255)
     f['blyt/OvnBaseNml.bflyt'] = toast.show_edge(f['blyt/OvnBaseNml.bflyt'], toast.EDGE_GREY)
     f['blyt/OvnBatteryConsole.bflyt'] = toast.show_edge(f['blyt/OvnBatteryConsole.bflyt'], toast.BATTERY_EDGE_GREY)
+
+
+def toast_edge_1px(A, ctx):
+    """(v276) The pop-up edge one pixel wide (v275 drew 4/3 px; the user tried an Ultrahand-like
+    432 x 80, radius 12, #555 edge comparison build and kept the successor's plate)."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = toast.edge_texture(f['timg/__Combined.bntx'], toast.PLATE_ALPHA / 255,
+                                                   toast.EDGE_W_1PX)
