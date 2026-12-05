@@ -14,6 +14,10 @@ system applet files from **your own** console (and, optionally, a few files from
 code and original artwork only; everything else comes from your dumps at build
 time.
 
+> **Easiest way: [2on1 Installer](https://github.com/natsumecy/2on1-installer).** A homebrew app
+> that builds 2on1 UI on the console from its own system files and installs it, no PC needed.
+> This toolkit is for building and customising on a PC.
+
 > Status: early development. **Tested on firmware 23.5.0 only.** On any other
 > version, build and test it yourself (`python -m twoonone check` lists the files
 > that differ from 23.5.0); other versions are not supported and the project
