@@ -1,5 +1,7 @@
 # 2on1 UI
 
+[![CI](https://github.com/natsumecy/2on1-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/natsumecy/2on1-ui/actions/workflows/ci.yml)
+
 Next-gen system UI, running on first-gen hardware.
 让一代主机用上二代的系统界面。
 
