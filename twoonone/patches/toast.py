@@ -261,3 +261,24 @@ def volume_track(lyt):
         bm[40:44] = bytes([TRACK_GREY] * 3 + [255])
         flyt.set_material(parts, names.index('P_MaterBase' + side), bm)
     return flyt.rebuild(lyt, parts)
+
+
+# ---- plate opacity through the overlay's texture alpha, no edge ring (v274) -----------------------
+# Measured on the console (capture card, over the HOME background 238): the long-press menu's plate
+# (pane alpha 211) reads 37 = 0.845, the pop-up's plate (texture alpha 211) reads 88 = 0.63. The
+# overlay program takes texture alpha through the sRGB curve (srgb_to_linear(211 / 255) = 0.651),
+# so the atlas stores linear_to_srgb(opacity). The successor's pop-up shows no edge ring over a
+# light background (its edge goes straight from the background to the plate); ours showed the grey
+# outline (P_ToastOutline) as a ring, so it is hidden.
+
+def texture_alpha(opacity):
+    """Atlas alpha (0..255) that the overlay draws at `opacity` (0..1)."""
+    c = opacity
+    v = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return int(round(255 * v))
+
+
+def hide_outline(lyt):
+    parts = flyt.parts(lyt)
+    flyt.pane(parts, 'P_ToastOutline', ('pic1',))[0] &= ~1
+    return flyt.rebuild(lyt, parts)

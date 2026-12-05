@@ -70,6 +70,7 @@ NEXT = [
     home.game_card_icons,                         # v270
     overlay.toast_darker_and_volume_track,        # v271-v273
     overlay.miniset_plate,                        # v273
+    overlay.toast_plate_opacity,                  # v274
 ]
 
 FINAL = [

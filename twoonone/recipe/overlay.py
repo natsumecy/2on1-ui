@@ -84,3 +84,15 @@ def miniset_plate(A, ctx):
     assert p[2] == 240, p[2]
     p[2] = toast.PLATE_ALPHA
     f['blyt/MinBase.bflyt'] = flyt.rebuild(f['blyt/MinBase.bflyt'], ps)
+
+
+def toast_plate_opacity(A, ctx):
+    """(v274) The pop-up plate really at PLATE_ALPHA: the overlay draws texture alpha through the sRGB
+    curve (v249-v273 showed 0.63 for 211), so the atlas stores the encoded value; the grey edge ring
+    hidden (notification and battery pop-ups) like the successor's (patches.toast)."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = toast.float_texture(
+        f['timg/__Combined.bntx'], plate_alpha=toast.texture_alpha(toast.PLATE_ALPHA / 255))
+    for k in ('blyt/OvnBaseNml.bflyt', 'blyt/OvnBatteryConsole.bflyt'):
+        f[k] = toast.hide_outline(f[k])
