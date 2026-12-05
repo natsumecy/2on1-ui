@@ -19,6 +19,18 @@ time.
 > that differ from 23.5.0); other versions are not supported and the project
 > will not be updated for them.
 
+> **Not related to NXThemes Installer.** 2on1 UI is an independent project. It has
+> nothing to do with NXThemes Installer or any other theme tool, and it is not built
+> on them. Because both write the same system files, **do not mix them**: remove other
+> themes before installing 2on1 UI, and remove 2on1 UI before applying a theme with
+> another tool.
+>
+> 本项目与 NXThemes Installer 及其他主题工具无关，也不基于它们制作。两者会改写同一批系统文件，
+> **请勿混用**：安装 2on1 UI 前先移除其他主题；要用其他工具装主题，请先移除 2on1 UI。
+
+Both system themes, light and dark, are fully supported: every recoloured element
+follows the console's theme setting.
+
 ## What you need
 
 - Python 3.11+ and `pip install .` (installs `numpy` and `Pillow`), or
