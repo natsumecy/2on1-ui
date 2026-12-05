@@ -231,12 +231,14 @@ def float_position_anim(anim):
     return out
 
 
-# ---- darker plate, volume track (v271) ------------------------------------------------------------
+# ---- darker plate, volume track (v271, v272) ------------------------------------------------------------
 # At alpha 212 the pop-up was lighter than the successor's and the volume bar's black track showed
 # as a black rim: OvnVolume draws a black 140 x 16 track (P_MaterBaseL / R, Slider_02) under the
 # white 138 x 12 fill (P_MaterL / R, Slider_01), invisible on the stock opaque plate. The
 # successor's track (NtfVolume P_MeterBase) is the fill's size and shape in OvlFgInvalidMeter (96).
-PLATE_ALPHA_V271 = 232
+# The plate's opacity is Ultrahand's default overlay background, black at bg_alpha 13 / 15 (= 221;
+# libultrahand libtesla/source/tesla.cpp); v271 had 232.
+PLATE_ALPHA = 221
 TRACK_GREY = 96
 
 
