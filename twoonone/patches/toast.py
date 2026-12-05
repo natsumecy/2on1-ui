@@ -183,14 +183,15 @@ def _rounded(w, h, r, ss=8):
     return inside.reshape(h, ss, w, ss).mean((1, 3))
 
 
-def float_atlas(old, line=LINE, line_alpha=LINE_ALPHA):
+def float_atlas(old, line=LINE, line_alpha=LINE_ALPHA, plate_alpha=None):
     """New atlas array from the old one: plate and outline cells redrawn, battery cell kept.
-    line: edge width (NS1 px); line_alpha: its coverage, for an edge thinner than a pixel."""
+    line: edge width (NS1 px); line_alpha: its coverage, for an edge thinner than a pixel;
+    plate_alpha: the plate's opacity (default FLOAT_ALPHA)."""
     a = old.copy()
     a[0:208, 0:440] = 0                       # both cells and the old drawings' bleed around them
     x, y, w, h = PLATE
     outer = _rounded(w, h, FLOAT_R)
-    a[y:y + h, x:x + w] = np.round(outer * FLOAT_ALPHA)
+    a[y:y + h, x:x + w] = np.round(outer * (FLOAT_ALPHA if plate_alpha is None else plate_alpha))
     x, y, w, h = OUTLINE
     l = line
     iw, ih = int(round(w - 2 * l)), int(round(h - 2 * l))
@@ -228,3 +229,32 @@ def float_position_anim(anim):
         assert out.count(key) >= 1, v
         out = out.replace(key, pack('<f', v - FLOAT_Y))
     return out
+
+
+# ---- darker plate, volume track (v271) ------------------------------------------------------------
+# At alpha 212 the pop-up was lighter than the successor's and the volume bar's black track showed
+# as a black rim: OvnVolume draws a black 140 x 16 track (P_MaterBaseL / R, Slider_02) under the
+# white 138 x 12 fill (P_MaterL / R, Slider_01), invisible on the stock opaque plate. The
+# successor's track (NtfVolume P_MeterBase) is the fill's size and shape in OvlFgInvalidMeter (96).
+PLATE_ALPHA_V271 = 232
+TRACK_GREY = 96
+
+
+def volume_track(lyt):
+    """The track the fill's size and shape (its texture, UVs and translate) in grey."""
+    parts = flyt.parts(lyt)
+    tex = flyt.texture_names(parts)
+    names = [n for n, _ in flyt.materials(parts)]
+    for side in ('L', 'R'):
+        fill = flyt.pane(parts, 'P_Mater' + side, ('pic1',))
+        base = flyt.pane(parts, 'P_MaterBase' + side, ('pic1',))
+        assert flyt.size(base) == (140.0, 16.0) and flyt.size(fill) == (138.0, 12.0)
+        flyt.set_size(base, *flyt.size(fill))
+        base[96:128] = fill[96:128]                              # UVs
+        fm = flyt.material_entry(parts, names.index('P_Mater' + side))
+        bm = bytearray(flyt.material_entry(parts, names.index('P_MaterBase' + side)))
+        assert tex[unpack_from('<H', fm, 44)[0]] == 'Slider_01^t' and bytes(bm[40:44]) == bytes.fromhex('000000ff')
+        bm[44:46] = fm[44:46]                                    # Slider_01
+        bm[40:44] = bytes([TRACK_GREY] * 3 + [255])
+        flyt.set_material(parts, names.index('P_MaterBase' + side), bm)
+    return flyt.rebuild(lyt, parts)

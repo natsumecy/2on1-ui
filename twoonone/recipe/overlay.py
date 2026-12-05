@@ -62,3 +62,12 @@ def toast_float(A, ctx):
         assert a.count(key) >= 1, v
         a = a.replace(key, pack('<f', v - 0.5))
     f['anim/OvnBaseNml_Position.bflan'] = a
+
+
+def toast_darker_and_volume_track(A, ctx):
+    """(v271) Notification pop-up plate darker (alpha 212 -> 232) and the volume bar's track the
+    successor's grey, the fill's size (its black 2 px larger track had shown as a black rim)."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = toast.float_texture(f['timg/__Combined.bntx'], plate_alpha=toast.PLATE_ALPHA_V271)
+    f['blyt/OvnVolume.bflyt'] = toast.volume_track(f['blyt/OvnVolume.bflyt'])
