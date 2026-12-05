@@ -452,3 +452,17 @@ def three_slice_anim(anim):
         ws = [(f, _slice_geom(part, w)[1], 0.0) for f, w, _ in widths]
         ents.append(flan.flpa(name, [(flan.TX, tx), (flan.W, ws)]))
     return flan.with_entries(anim, pai, table, ents)
+
+
+# v280: P_Base is placed by its top edge (origin flags 4: centred across, top down) and its children
+# are placed from that point: v279's slices, centred at y 0, sat half a plate too high.
+def slices_down(lyt):
+    parts = flyt.parts(lyt)
+    base = flyt.pane(parts, 'P_Base', ('pic1',))
+    assert base[1] == 4
+    for name in SLICES:
+        p = flyt.pane(parts, name, ('pic1',))
+        x, y, z = flyt.translate(p)
+        assert y == 0.0
+        flyt.set_translate(p, x, -PLATE_H / 2, z)
+    return flyt.rebuild(lyt, parts)

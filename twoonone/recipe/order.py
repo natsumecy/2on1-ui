@@ -76,6 +76,7 @@ NEXT = [
     overlay.toast_tight_edge,                     # v277
     overlay.toast_plain_content,                  # v278
     overlay.toast_three_slice,                    # v279
+    overlay.toast_slices_down,                    # v280
 ]
 
 FINAL = [

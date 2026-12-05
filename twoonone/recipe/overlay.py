@@ -144,3 +144,11 @@ def toast_three_slice(A, ctx):
     f = A[OVERLAY]
     f['blyt/OvnBaseNml.bflyt'] = toast.three_slice_layout(f['blyt/OvnBaseNml.bflyt'])
     f['anim/OvnBaseNml_BaseSize.bflan'] = toast.three_slice_anim(f['anim/OvnBaseNml_BaseSize.bflan'])
+
+
+def toast_slices_down(A, ctx):
+    """(v280) The three-slice plate and edge under P_Base's top-edge anchor (v279 drew them half a
+    plate too high)."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['blyt/OvnBaseNml.bflyt'] = toast.slices_down(f['blyt/OvnBaseNml.bflyt'])
