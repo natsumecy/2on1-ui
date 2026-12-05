@@ -9,8 +9,8 @@ Next-gen system UI, running on first-gen hardware.
 console in the visual language of its successor: navigation icons and their
 press animations, focus rings, cards, toggles, dialogs, the notification
 pop-up, the lock screen, system sounds and more. It works by patching the
-system applet files from **your own** console, using reference data from
-**your own** copy of the successor's system titles. The repository contains
+system applet files from **your own** console (and, optionally, a few files from
+**your own** copy of the successor's system titles). The repository contains
 code and original artwork only; everything else comes from your dumps at build
 time.
 
@@ -47,29 +47,35 @@ follows the console's theme setting.
 
   The exact list, with the SHA-1 of the tested firmware, is
   [`twoonone/targets.json`](twoonone/targets.json).
-- **Optional: the successor's system applets**, dumped from hardware you own, as
-  extracted RomFS folders (any folder structure; it is searched). Four files are used,
-  from two titles (about 2.3 MB, used as they are, still `.zs` compressed):
 
-  | Title | Program | File (in its RomFS) | Used for |
-  | --- | --- | --- | --- |
-  | `0400000000001000` | System (HOME) | `Font2/Font.Nin_Ounce_NVN2.bfarc.zs` | clock / battery digits |
-  | `0400000000001000` | System (HOME) | `UI/Layout2Archive/Boot.SystemApplet.500.Nin_Ounce_NVN2.blarc.zs` | navigation and game card icons |
-  | `0400000000001000` | System (HOME) | `Sound/Resource/Static.SystemApplet.500.bars.zs` | HOME / My Page sounds |
-  | `040000000000100C` | Overlay | `Sound/Resource/Static.OverlayApplet.500.bars.zs` | notification / quick settings sounds |
+That is all 2on1 UI needs: layouts, corners, colours, cursors, dialogs, the lock
+screen, notifications and the All Software button all change; the navigation and
+screen-header icons, the game card icon, the clock / battery digits and the sounds
+stay those of your console.
 
-  Without them you get the **basic build**: layouts, corners, colours, cursors,
-  dialogs, the lock screen, notifications and the All Software button all change
-  as usual, but the navigation and screen-header icons (and their press
-  animations), the physical game card icon beside the game title, the clock /
-  battery digits and the sounds stay stock.
+### Advanced: your own successor files (optional)
+
+If you also own the successor console and dump its system titles yourself, the build
+can use four of its files for further customisation: the successor's navigation and
+screen-header icons with their press animations, the physical game card icon beside
+the game title, the clock / battery digits, and the system sounds. They are Nintendo's
+files and this project does not provide them. Give the extracted RomFS folders with
+`--ns2` (any folder structure; it is searched; the files are used as they are, still
+`.zs` compressed, about 2.3 MB):
+
+| Title | Program | File (in its RomFS) | Used for |
+| --- | --- | --- | --- |
+| `0400000000001000` | System (HOME) | `Font2/Font.Nin_Ounce_NVN2.bfarc.zs` | clock / battery digits |
+| `0400000000001000` | System (HOME) | `UI/Layout2Archive/Boot.SystemApplet.500.Nin_Ounce_NVN2.blarc.zs` | navigation and game card icons |
+| `0400000000001000` | System (HOME) | `Sound/Resource/Static.SystemApplet.500.bars.zs` | HOME / My Page sounds |
+| `040000000000100C` | Overlay | `Sound/Resource/Static.OverlayApplet.500.bars.zs` | notification / quick settings sounds |
 
 ## Build
 
 ```sh
 python -m twoonone check --ns1 path/to/ns1-dump          # compare with the tested firmware
-python -m twoonone build --ns1 path/to/ns1-dump --ns2 path/to/ns2-dump --out build   # full
-python -m twoonone build --ns1 path/to/ns1-dump --out build                           # basic
+python -m twoonone build --ns1 path/to/ns1-dump --out build
+python -m twoonone build --ns1 path/to/ns1-dump --ns2 path/to/ns2-dump --out build   # with your successor files
 ```
 
 Copy `build/atmosphere` to the root of the SD card and reboot. Replacing these
