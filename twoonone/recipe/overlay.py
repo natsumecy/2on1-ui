@@ -124,3 +124,14 @@ def toast_tight_edge(A, ctx):
     f = A[OVERLAY]
     f['timg/__Combined.bntx'] = toast.tight_edge_texture(f['timg/__Combined.bntx'], toast.PLATE_ALPHA / 255,
                                                          toast.EDGE_W_1PX)
+
+
+def toast_plain_content(A, ctx):
+    """(v278) Pop-up text and icons without the black rims made for the stock opaque plate: the
+    icons' baked outline and the text's drop shadow (patches.overlay_icons)."""
+    from ..patches import overlay_icons as O
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = O.icons(f['timg/__Combined.bntx'])
+    for k in sorted(f):
+        if k.startswith('blyt/Ovn'):
+            f[k] = O.no_text_shadow(f[k])

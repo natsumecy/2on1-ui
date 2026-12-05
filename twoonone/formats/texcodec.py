@@ -104,3 +104,11 @@ def bc4_decode(lin, w, h):
                 out[by * 4 + p // 4, bx * 4 + p % 4] = pal[(bits >> (3 * p)) & 7]
             k += 8
     return out
+
+
+def bc5_decode(lin, w, h):
+    """(r, g) uint8 (h, w) arrays from linear (deswizzled) BC5 blocks."""
+    n = len(lin) // 16
+    r = b''.join(lin[16 * i:16 * i + 8] for i in range(n))
+    g = b''.join(lin[16 * i + 8:16 * i + 16] for i in range(n))
+    return bc4_decode(r, w, h), bc4_decode(g, w, h)

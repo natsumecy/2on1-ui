@@ -166,3 +166,20 @@ class CommandLine(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OverlayIcons(unittest.TestCase):
+    def test_bc5_round_trip_and_white_only(self):
+        import numpy as np
+        from twoonone.formats import texcodec
+        from twoonone.patches import overlay_icons
+        r = np.zeros((8, 8), np.uint8); r[2:6, 2:6] = 255
+        g = np.zeros((8, 8), np.uint8); g[1:7, 1:7] = 255
+        lin = b''.join(texcodec.bc4_block(r[y:y + 4, x:x + 4]) + texcodec.bc4_block(g[y:y + 4, x:x + 4])
+                       for y in (0, 4) for x in (0, 4))
+        r2, g2 = texcodec.bc5_decode(lin, 8, 8)
+        self.assertTrue((r2 == r).all() and (g2 == g).all())
+        c, a = overlay_icons.white_only(r2, g2)
+        self.assertTrue((c == 255).all())
+        self.assertEqual(int(a[1, 1]), 0)        # the black rim: transparent
+        self.assertEqual(int(a[3, 3]), 255)      # the white shape: kept
