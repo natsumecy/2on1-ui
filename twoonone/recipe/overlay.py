@@ -152,3 +152,11 @@ def toast_slices_down(A, ctx):
     from ..patches import toast
     f = A[OVERLAY]
     f['blyt/OvnBaseNml.bflyt'] = toast.slices_down(f['blyt/OvnBaseNml.bflyt'])
+
+
+def charging_bolt_outline(A, ctx):
+    """(v281) The pop-up's charging bolt keeps its black outline (on the green gauge it parts the
+    bolt from the green; v278 had removed it with the other icons' rims)."""
+    from ..patches import overlay_icons as O
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = O.stock_icons(f['timg/__Combined.bntx'], ctx.stock(OVERLAY)['timg/__Combined.bntx'])

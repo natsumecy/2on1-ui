@@ -52,3 +52,16 @@ def no_text_shadow(lyt):
                 p[o + 3] = 0
             n += 1
     return flyt.rebuild(lyt, parts) if n else lyt
+
+
+# v281: the charging bolt sits on the green battery gauge, where its black outline is part of the
+# drawing (it parts the white bolt from the green): back to stock.
+KEEP_OUTLINE = ('OvlIcoCharging_32^t',)
+
+
+def stock_icons(b, stock):
+    rep = {}
+    for name in KEEP_OUTLINE:
+        t = bntx.texture(stock, name)
+        rep[name] = (bntx.raw(stock, t), t['w'], t['h'], t['layout'] & 7, None, None)
+    return bntx.repack(b, rep)
