@@ -341,3 +341,32 @@ def show_edge(lyt, grey):
 
 # v276: one pixel wide (v275's 2 px at 1080p read as too thick on the console)
 EDGE_W_1PX = 1.0
+
+
+# v277: the plate under the edge's corner pixels. Plate and edge are drawn as two layers, each
+# blended with its own coverage, so where the corner pixel is half covered the plate darkened the
+# uncovered half again under the edge: the corner read darker than the straight edge, as if the edge
+# did not follow the plate. The plate alpha is now o * inner / (1 - ring) (inner = the part inside
+# the edge), which makes the two layers together give ring * grey + inner * plate + outside * screen.
+def tight_edge_atlas(old, plate_opacity, width):
+    a = old.copy()
+    a[0:208, 0:440] = 0
+    x, y, w, h = PLATE
+    assert (w, h) == OUTLINE[2:]
+    outer = _rrect(w, h, 0, 0, w, h, FLOAT_R)
+    inner = _rrect(w, h, width, width, w - 2 * width, h - 2 * width, FLOAT_R - width)
+    ring = np.clip(outer - inner, 0, 1)
+    free = 1 - ring
+    plate = np.where(free > 1e-3, plate_opacity * inner / np.maximum(free, 1e-3), 0)
+    a[y:y + h, x:x + w] = _encode(np.clip(plate, 0, plate_opacity))
+    x, y = OUTLINE[:2]
+    a[y:y + h, x:x + w] = _encode(ring)
+    return a.astype(np.uint8)
+
+
+def tight_edge_texture(b, plate_opacity, width):
+    from PIL import Image
+    a = tight_edge_atlas(np.array(Image.open(ASSET).convert('L')), plate_opacity, width)
+    t = bntx.texture(b, TEX)
+    bh = t['layout'] & 7
+    return bntx.repack(b, {TEX: (texcodec.bc5(a, a, 1 << bh), AW, AH, bh, None, None)})

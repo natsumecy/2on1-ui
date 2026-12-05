@@ -73,6 +73,7 @@ NEXT = [
     overlay.toast_plate_opacity,                  # v274
     overlay.toast_edge,                           # v275
     overlay.toast_edge_1px,                       # v276
+    overlay.toast_tight_edge,                     # v277
 ]
 
 FINAL = [

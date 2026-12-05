@@ -115,3 +115,12 @@ def toast_edge_1px(A, ctx):
     f = A[OVERLAY]
     f['timg/__Combined.bntx'] = toast.edge_texture(f['timg/__Combined.bntx'], toast.PLATE_ALPHA / 255,
                                                    toast.EDGE_W_1PX)
+
+
+def toast_tight_edge(A, ctx):
+    """(v277) The edge's rounded corners follow the plate: the plate thinned under the edge's corner
+    pixels (v276's corners read darker than the straight edge; patches.toast)."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = toast.tight_edge_texture(f['timg/__Combined.bntx'], toast.PLATE_ALPHA / 255,
+                                                         toast.EDGE_W_1PX)
