@@ -370,3 +370,85 @@ def tight_edge_texture(b, plate_opacity, width):
     t = bntx.texture(b, TEX)
     bh = t['layout'] & 7
     return bntx.repack(b, {TEX: (texcodec.bc5(a, a, 1 << bh), AW, AH, bh, None, None)})
+
+
+# ---- plate and edge in three slices (v279) -----------------------------------------------------------
+# OvnBaseNml_BaseSize sets P_Base 420, 330 or 364 wide by pop-up kind (the capture pop-up is 364): the
+# plate's 420-texel cell was squeezed (corners narrower, side edges 0.87 px) and the edge pane
+# (P_ToastOutline, not in the animation) stayed 420. Plate and edge are now each drawn by three
+# children of P_Base: fixed corner caps and a middle stretched only across straight columns,
+# moved / sized with P_Base's own BaseSize keys. P_Base itself samples a transparent texel and
+# passes its alpha on (G_BaseAlpha), P_ToastOutline is hidden.
+CAP = 12.0                                   # texels / NS1 px: radius 7 plus the edge's antialiasing
+SLICES = ('P_PlateL', 'P_PlateM', 'P_PlateR', 'P_EdgeL', 'P_EdgeM', 'P_EdgeR')
+EMPTY_TEXELS = (432, 8, 436, 12)             # cleared by the atlas redraws
+
+
+def _slice_uv(cell, part):
+    x, y, w, h = cell
+    x0, x1 = {'L': (x, x + CAP), 'M': (x + CAP, x + w - CAP), 'R': (x + w - CAP, x + w)}[part]
+    return x0 / AW, y / AH, x1 / AW, y / AH, x0 / AW, (y + h) / AH, x1 / AW, (y + h) / AH
+
+
+def _slice_geom(part, width):
+    """(x relative to P_Base's centre, width) of a slice for a plate `width` wide."""
+    return {'L': (-width / 2 + CAP / 2, CAP), 'M': (0.0, width - 2 * CAP), 'R': (width / 2 - CAP / 2, CAP)}[part]
+
+
+def three_slice_layout(lyt):
+    parts = flyt.parts(lyt)
+    i = flyt.find(parts, 'pic1', 'P_Base')
+    base = parts[i][1]
+    assert parts[i + 1][0] == 'pas1' and flyt.size(base) == (PLATE_W, PLATE_H)
+    base[0] |= 2                                             # children take its alpha
+    x0, y0, x1, y1 = EMPTY_TEXELS
+    flyt.set_uvs(base, x0 / AW, y0 / AH, x1 / AW, y0 / AH, x0 / AW, y1 / AH, x1 / AW, y1 / AH)
+    outline = flyt.pane(parts, 'P_ToastOutline', ('pic1',))
+    outline[0] &= ~1
+    plate_mat = unpack_from('<H', base, flyt.MATERIAL)[0]
+    edge_mat = unpack_from('<H', outline, flyt.MATERIAL)[0]
+    new = []
+    for name in SLICES:
+        part = name[-1]
+        p = bytearray(outline)
+        flyt.set_name(p, name)
+        p[0] |= 1
+        p[1] = 0                                             # centred on P_Base's centre
+        x, w = _slice_geom(part, PLATE_W)
+        flyt.set_translate(p, x, 0.0, 0.0)
+        flyt.set_size(p, w, PLATE_H)
+        flyt.set_uvs(p, *_slice_uv(PLATE if name.startswith('P_Plate') else OUTLINE, part))
+        pack_into('<H', p, flyt.MATERIAL, plate_mat if name.startswith('P_Plate') else edge_mat)
+        new.append(('pic1', p))
+    parts[i + 2:i + 2] = new                                 # first children: drawn under the rest
+    g = next(p for t, p in parts if t == 'grp1' and flyt.c_string(p, 0) == 'G_BaseSize')
+    n = unpack_from('<H', g, 34)[0]
+    for name in SLICES:
+        g.extend(name.encode().ljust(24, b'\0'))
+    pack_into('<H', g, 34, n + len(SLICES))
+    return flyt.rebuild(lyt, parts)
+
+
+def _curve_keys(e, target):
+    for o in unpack_from('<%dI' % e[28], e, 32):
+        if e[o:o + 4] != b'FLPA':
+            continue
+        for c in unpack_from('<%dI' % e[o + 4], e, o + 8):
+            b = o + c
+            _, tg, typ, nk = unpack_from('<BBHH', e, b)
+            if tg == target:
+                assert typ == 2
+                return [unpack_from('<3f', e, b + 12 + 12 * k) for k in range(nk)]
+    raise KeyError(target)
+
+
+def three_slice_anim(anim):
+    pai, table, ents = flan.entries(anim)
+    base = next(e for e in ents if flan.entry_name(e) == 'P_Base')
+    widths = _curve_keys(base, flan.W)
+    for name in SLICES:
+        part = name[-1]
+        tx = [(f, _slice_geom(part, w)[0], 0.0) for f, w, _ in widths]
+        ws = [(f, _slice_geom(part, w)[1], 0.0) for f, w, _ in widths]
+        ents.append(flan.flpa(name, [(flan.TX, tx), (flan.W, ws)]))
+    return flan.with_entries(anim, pai, table, ents)

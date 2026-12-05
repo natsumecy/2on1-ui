@@ -135,3 +135,12 @@ def toast_plain_content(A, ctx):
     for k in sorted(f):
         if k.startswith('blyt/Ovn'):
             f[k] = O.no_text_shadow(f[k])
+
+
+def toast_three_slice(A, ctx):
+    """(v279) Plate and edge drawn in three slices that follow BaseSize (the capture pop-up is 364
+    wide: v249-v278 squeezed the plate's corners and left the edge 420 wide; patches.toast)."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['blyt/OvnBaseNml.bflyt'] = toast.three_slice_layout(f['blyt/OvnBaseNml.bflyt'])
+    f['anim/OvnBaseNml_BaseSize.bflan'] = toast.three_slice_anim(f['anim/OvnBaseNml_BaseSize.bflan'])
