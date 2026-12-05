@@ -27,6 +27,7 @@ TEX, AW, AH = 'OvlIcoBatt_64^t', 512, 256
 PLATE, OUTLINE, BATTERY = (8, 8, 420, 87), (8, 112, 420, 87), (448, 16, 64, 32)
 PLATE_W, PLATE_H = 420.0, 87.0
 BATTERY_W = 69.12
+BATTERY_DY = 0.5                      # battery outline + gauge: onto whole pixels (see battery_layout)
 BLACK, OUTLINE_GREY, BATTERY_OUTLINE_GREY = 0x00, 0x73, 0x51
 
 
@@ -107,6 +108,15 @@ def battery_layout(lyt):
         p = flyt.pane(parts, name)
         _, y, z = flyt.translate(p)
         flyt.set_translate(p, x, y, z)
+    # The pop-up's centre sits on a half pixel (recipe.overlay toast_float, v257), so the outline
+    # (32 high) and the gauge (16 high) at y -1 had their edges on half pixels: the outline was
+    # filtered half a pixel off while the solid gauge snapped to whole pixels, leaving a wider gap
+    # under the gauge than over it. Half a pixel up puts both on whole pixels.
+    for name in ('P_Ico00', 'N_Blink'):
+        p = flyt.pane(parts, name)
+        x, y, z = flyt.translate(p)
+        assert y == -1.0, (name, y)
+        flyt.set_translate(p, x, y + BATTERY_DY, z)
     return flyt.rebuild(lyt, parts)
 
 
