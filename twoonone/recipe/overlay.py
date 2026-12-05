@@ -181,3 +181,11 @@ def toast_plate_218(A, ctx):
     f = A[OVERLAY]
     f['timg/__Combined.bntx'] = toast.linear_edge_texture(f['timg/__Combined.bntx'], toast.TOAST_PLATE_ALPHA / 255,
                                                           toast.EDGE_W_1PX)
+
+
+def toast_edge_1080(A, ctx):
+    """(v284) Pop-up edge 2/3 px = 1 px on a 1080p TV (the overlay is scaled 1.5x when docked)."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = toast.linear_edge_texture(f['timg/__Combined.bntx'], toast.TOAST_PLATE_ALPHA / 255,
+                                                          toast.EDGE_W_1080)

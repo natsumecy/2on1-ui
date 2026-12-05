@@ -536,3 +536,9 @@ def slices_beside_anim(anim):
 # v283: v282 read 47 over 238 (0.80) for 211, a few per cent under the successor's 41 (0.83): the
 # atlas plate goes to 218 (the long-press menu's pane alpha stays PLATE_ALPHA, it measured 0.845).
 TOAST_PLATE_ALPHA = 218
+
+
+# v284: the overlay is drawn at 720p and scaled 1.5x (bilinear) to a 1080p TV, so v276's 1 px edge
+# showed as ~1.5 px and soft; 2/3 px here = 1 px at 1080p (the successor's look when docked; fainter
+# in handheld).
+EDGE_W_1080 = 2.0 / 3.0
