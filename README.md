@@ -48,11 +48,16 @@ follows the console's theme setting.
   The exact list, with the SHA-1 of the tested firmware, is
   [`twoonone/targets.json`](twoonone/targets.json).
 - **Optional: the successor's system applets**, dumped from hardware you own, as
-  extracted RomFS folders (any folder structure; it is searched). Four files are used:
-  the HUD font (`Font2/Font.Nin_Ounce_NVN2.bfarc.zs`), the system and overlay
-  sound archives (`Sound/Resource/Static.{SystemApplet,OverlayApplet}.500.bars.zs`)
-  and the HOME layout archive with the navigation and game card icons
-  (`UI/Layout2Archive/Boot.SystemApplet.500.Nin_Ounce_NVN2.blarc.zs`).
+  extracted RomFS folders (any folder structure; it is searched). Four files are used,
+  from two titles (about 2.3 MB, used as they are, still `.zs` compressed):
+
+  | Title | Program | File (in its RomFS) | Used for |
+  | --- | --- | --- | --- |
+  | `0400000000001000` | System (HOME) | `Font2/Font.Nin_Ounce_NVN2.bfarc.zs` | clock / battery digits |
+  | `0400000000001000` | System (HOME) | `UI/Layout2Archive/Boot.SystemApplet.500.Nin_Ounce_NVN2.blarc.zs` | navigation and game card icons |
+  | `0400000000001000` | System (HOME) | `Sound/Resource/Static.SystemApplet.500.bars.zs` | HOME / My Page sounds |
+  | `040000000000100C` | Overlay | `Sound/Resource/Static.OverlayApplet.500.bars.zs` | notification / quick settings sounds |
+
   Without them you get the **basic build**: layouts, corners, colours, cursors,
   dialogs, the lock screen, notifications and the All Software button all change
   as usual, but the navigation and screen-header icons (and their press

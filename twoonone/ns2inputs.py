@@ -2,7 +2,8 @@
 
 The build needs a few successor files that this repository does not carry: the HUD font, two
 sound archives and the HOME nav icon textures. `extract` finds them in the user's dump of the
-successor's system applets (the extracted RomFS folders, searched recursively) and writes the
+successor's system applets (the extracted RomFS folders, searched recursively; titles 0400000000001000
+System and 040000000000100C Overlay) and writes the
 inputs folder the build reads:
 
     ns2-font/Font.Nin_Ounce_NVN2.bfarc.zs        HUD digits (patches.digits)
