@@ -5,8 +5,10 @@ starting, 2162-0002), so successor sounds replace NS1 waves in place: each one i
 an FWAV, matched to the loudness of the stock wave it replaces, and the wave archive (FWAR) is
 rebuilt at its original length.
 
-QLAUNCH / MYPAGE: NS1 wave slot -> successor sound, chosen by function (the NS1 sound names that
-use the slot are noted). None = silence.
+QLAUNCH: NS1 sound name -> successor sound, chosen by function; slots() finds the wave each name
+plays in the stock archive, so the table survives firmware updates that insert waves (23.5.0 added
+three Present sounds and shifted the later slots). MYPAGE: NS1 wave slot -> successor sound (the
+NS1 sound names that use the slot are noted). None = silence.
 """
 from struct import pack_into
 
@@ -15,66 +17,66 @@ from ..formats import bars, bfsar
 SILENCE_SOURCE = 'Cmn_Btn_Cursor_Invalid'      # short successor sound, encoded at gain 0
 MYPAGE_STARTUP = ('StartupMyPage', 'StartupMyPageContent')
 
-# qlaunch.bfsar wave index -> successor sound
+# qlaunch.bfsar: NS1 sound name -> successor sound (resolved to wave slots by slots())
 QLAUNCH = {
  # cursor / focus
- 1: 'Cmn_Btn_Cursor',                 # SeBtnFocus, SeToggleBtnFocus, SeCheckboxFocus, SeRadioBtnFocus, SeSliderFocus, SeFooterFocus, SeFullLancherBtnFocus
- 2: 'Cmn_UserIconBtn_Cursor',         # SeMypageBtnFocus, SeAccountFocus
- 135: 'Cmn_NavBtn_Cursor',            # SeNaviFocus
- 47: 'Cmn_NavBtn_Cursor',             # SeSetNaviFocus
- 148: 'Cmn_HelpBtn_Cursor',           # SeHelpBtnFocus
- 58: 'Cmn_Btn_Cursor',                # SeNtfBtnFocus
+ 'SeFullLancherBtnFocus': 'Cmn_Btn_Cursor',                 # SeBtnFocus, SeToggleBtnFocus, SeCheckboxFocus, SeRadioBtnFocus, SeSliderFocus, SeFooterFocus, SeFullLancherBtnFocus
+ 'SeMypageBtnFocus': 'Cmn_UserIconBtn_Cursor',         # SeMypageBtnFocus, SeAccountFocus
+ 'SeNaviFocus': 'Cmn_NavBtn_Cursor',            # SeNaviFocus
+ 'SeSetNaviFocus': 'Cmn_NavBtn_Cursor',             # SeSetNaviFocus
+ 'SeHelpBtnFocus': 'Cmn_HelpBtn_Cursor',           # SeHelpBtnFocus
+ 'SeNtfBtnFocus': 'Cmn_Btn_Cursor',                # SeNtfBtnFocus
  # touch
- 147: 'Cmn_Btn_Touch',                # SeTouch, SeTouchInner
- 137: 'Cmn_Btn_Touch_Unselect',       # SeTouchUnfocus
+ 'SeTouchInner': 'Cmn_Btn_Touch',                # SeTouch, SeTouchInner
+ 'SeTouchUnfocus': 'Cmn_Btn_Touch_Unselect',       # SeTouchUnfocus
  # decide / toggles
- 139: 'Cmn_CheckBtn_Check',           # SeToggleBtnOn, SeCheckboxOn, SeRadioBtnOn, SeSelectCheck
- 140: 'Cmn_CheckBtn_Uncheck',         # SeToggleBtnOff, SeCheckboxOff, SeSelectUncheck
- 138: 'Cmn_SlotBtn_Decide_Repeat',    # SeBtnDecideRepeat
- 143: 'Cmn_Invalid_Key',              # SeKeyError*
- 144: 'Cmn_Shortcut_Cancel',          # SeFooterDecideBack, SeFooterDecideFinish
- 59: 'Cmn_Btn_Decide',                # SeNtfBtnDecide
+ 'SeToggleBtnOn': 'Cmn_CheckBtn_Check',           # SeToggleBtnOn, SeCheckboxOn, SeRadioBtnOn, SeSelectCheck
+ 'SeToggleBtnOff': 'Cmn_CheckBtn_Uncheck',         # SeToggleBtnOff, SeCheckboxOff, SeSelectUncheck
+ 'SeBtnDecideRepeat': 'Cmn_SlotBtn_Decide_Repeat',    # SeBtnDecideRepeat
+ 'SeKeyError': 'Cmn_Invalid_Key',              # SeKeyError*
+ 'SeFooterDecideBack': 'Cmn_Shortcut_Cancel',          # SeFooterDecideBack, SeFooterDecideFinish
+ 'SeNtfBtnDecide': 'Cmn_Btn_Decide',                # SeNtfBtnDecide
  # games
- 4: 'Home_Btn_IconGame_Decide_Ounce', # SeGameIconDecide, SeFlcIconDecide
- 5: 'Home_Btn_IconGame_Decide_Resume',# SeGameIconDecideSupend
- 7: 'Home_Btn_IconGame_Card_Insert',  # SeGameIconCardInsert
- 9: 'Home_Btn_IconGame_PhysicalCard_Insert',
- 10: 'Home_Btn_IconGame_PhysicalCard_Eject',
- 19: 'Cmn_GameIconBtn_Add',           # SeGameIconAdd
- 27: 'Cmn_Scroll_Limit',              # SeGameIconLimit
- 28: 'Cmn_SlideList_Float',           # SeFlcIconFloat, SeIconFloat
- 29: 'Cmn_SlideList_Sink',            # SeFlcIconSink, SeIconSink
- 30: 'Cmn_SlideList_Move',            # SeFlcIconMove, SeIconMove
- 23: 'Flc_Btn_IconGame_Loaded',       # SeFlcIconLoaded(Inner)
- 31: 'Flc_Group_Add', 32: 'Flc_Group_Delete',
- 21: 'Home_Refresh_Out', 22: 'Home_Refresh_In',
+ 'SeGameIconDecide': 'Home_Btn_IconGame_Decide_Ounce', # SeGameIconDecide, SeFlcIconDecide
+ 'SeGameIconDecideSupend': 'Home_Btn_IconGame_Decide_Resume',# SeGameIconDecideSupend
+ 'SeGameIconCardInsert': 'Home_Btn_IconGame_Card_Insert',  # SeGameIconCardInsert
+ 'SeGameIconPhysicalCardInsert': 'Home_Btn_IconGame_PhysicalCard_Insert',
+ 'SeGameIconPhysicalCardEject': 'Home_Btn_IconGame_PhysicalCard_Eject',
+ 'SeGameIconAdd': 'Cmn_GameIconBtn_Add',           # SeGameIconAdd
+ 'SeGameIconLimit': 'Cmn_Scroll_Limit',              # SeGameIconLimit
+ 'SeFlcIconFloat': 'Cmn_SlideList_Float',           # SeFlcIconFloat, SeIconFloat
+ 'SeFlcIconSink': 'Cmn_SlideList_Sink',            # SeFlcIconSink, SeIconSink
+ 'SeFlcIconMove': 'Cmn_SlideList_Move',            # SeFlcIconMove, SeIconMove
+ 'SeFlcIconLoadedInner': 'Flc_Btn_IconGame_Loaded',       # SeFlcIconLoaded(Inner)
+ 'SeFlcGroupAdd': 'Flc_Group_Add', 'SeFlcGroupDelete': 'Flc_Group_Delete',
+ 'SeRefreshOut': 'Home_Refresh_Out', 'SeRefreshIn': 'Home_Refresh_In',
  # HUD / system info
- 24: 'Cmn_Hud_Battery_In',            # SeBatteryRateIn
- 25: 'Cmn_Hud_Battery_Out',           # SeBatteryRateOut
- 146: 'Cmn_Info_Dialog_In',           # SeDialogOpen
- 54: 'Cmn_Info_Dialog_Highlight',     # SeDialogOpen_Accent
- 44: 'Cmn_Info_Complete',             # SeSuccess, SeOptPointGet
- 145: "'\x9d%9Cmn_Loading",                  # SeWaiting
- 60: 'Cmn_Slide_LR',                  # SePage
- 35: 'Ptcl_Info_On',                  # SeDialogParentalControllOn
- 34: 'Ptcl_Info_GameLimitation',      # SeDialogPtclRating
+ 'SeBatteryRateIn': 'Cmn_Hud_Battery_In',            # SeBatteryRateIn
+ 'SeBatteryRateOut': 'Cmn_Hud_Battery_Out',           # SeBatteryRateOut
+ 'SeDialogOpen': 'Cmn_Info_Dialog_In',           # SeDialogOpen
+ 'SeDialogOpen_Accent': 'Cmn_Info_Dialog_Highlight',     # SeDialogOpen_Accent
+ 'SeSuccess': 'Cmn_Info_Complete',             # SeSuccess, SeOptPointGet
+ 'SeWaiting': "'\x9d%9Cmn_Loading",                  # SeWaiting
+ 'SePage': 'Cmn_Slide_LR',                  # SePage
+ 'SeDialogParentalControllOn': 'Ptcl_Info_On',                  # SeDialogParentalControllOn
+ 'SeDialogPtclRating': 'Ptcl_Info_GameLimitation',      # SeDialogPtclRating
  # lock screen launch / other launches
- 119: 'Home_AppletBtn_Decide_Myp_UA', 130: 'Home_AppletBtn_Decide_Myp_UA',   # StartupMypage, EntMypage
- 127: 'Home_AppletBtn_Decide_Vgc',    # StartupVgc, EntVgc
- 131: 'Home_AppletBtn_Decide_Set',    # EntSet
- 132: 'Home_AppletBtn_Decide_Album',  # EntAlbum
- 133: 'Home_AppletBtn_Decide_Shop',   # EntShop
- 71: 'Home_PressHome',                # SeUnlock, SeUnlockKeyL/R/Plus/Minus/Home (lock screen press)
- 92: 'Cmn_CheckBtn_Check', 93: 'Cmn_CheckBtn_Uncheck',  # SeVgcBtnCard_Check/Uncheck
+ 'StartupMypage': 'Home_AppletBtn_Decide_Myp_UA', 'EntMypage': 'Home_AppletBtn_Decide_Myp_UA',   # StartupMypage, EntMypage
+ 'StartupVgc': 'Home_AppletBtn_Decide_Vgc',    # StartupVgc, EntVgc
+ 'EntSet': 'Home_AppletBtn_Decide_Set',    # EntSet
+ 'EntAlbum': 'Home_AppletBtn_Decide_Album',  # EntAlbum
+ 'EntShop': 'Home_AppletBtn_Decide_Shop',   # EntShop
+ 'SeUnlock': 'Home_PressHome',                # SeUnlock, SeUnlockKeyL/R/Plus/Minus/Home (lock screen press)
+ 'SeVgcBtnCard_Check': 'Cmn_CheckBtn_Check', 'SeVgcBtnCard_Uncheck': 'Cmn_CheckBtn_Uncheck',  # SeVgcBtnCard_Check/Uncheck
  # virtual game card
- 96: 'Vgc_Card_Appear', 97: 'Vgc_Card_Appear_02', 98: 'Vgc_Card_Appear_03', 99: 'Vgc_Card_Appear_04',
- 103: 'Vgc_Card_Eject',
- 104: 'Vgc_Card_Move', 105: 'Vgc_Card_Move', 106: 'Vgc_Card_Move',
- 107: 'Vgc_Paring_Fix',
- 88: 'Vgc_Card_Loaded',               # SeVgcBtnCard_Loaded
- 102: 'Vgc_Card_Insert_End',          # SeVgcCard_Insert
- 11: 'Vgc_Card_Insert_Start',         # SeGameIconVgcInsert_Slide, SeVgcCard_Insert_Start ...
- 94: 'Vgc_Card_Pile',                 # SeVgcCard_Overlap
+ 'SeVgcCard_Appear_01': 'Vgc_Card_Appear', 'SeVgcCard_Appear_02': 'Vgc_Card_Appear_02', 'SeVgcCard_Appear_03': 'Vgc_Card_Appear_03', 'SeVgcCard_Appear_04': 'Vgc_Card_Appear_04',
+ 'SeVgcCard_Eject_Others': 'Vgc_Card_Eject',
+ 'SeVgcCard_Move_Others': 'Vgc_Card_Move', 'SeVgcCard_Move_Mine': 'Vgc_Card_Move', 'SeVgcCard_Move': 'Vgc_Card_Move',
+ 'SeVgc_Paring_Fix': 'Vgc_Paring_Fix',
+ 'SeVgcBtnCard_Loaded_Inner': 'Vgc_Card_Loaded',               # SeVgcBtnCard_Loaded
+ 'SeVgcCard_Insert_Others': 'Vgc_Card_Insert_End',          # SeVgcCard_Insert
+ 'SeGameIconVgcInsert_Slide': 'Vgc_Card_Insert_Start',         # SeGameIconVgcInsert_Slide, SeVgcCard_Insert_Start ...
+ 'SeVgcCard_Overlap': 'Vgc_Card_Pile',                 # SeVgcCard_Overlap
 }
 
 # myPage.bfsar wave index (warc 0) -> successor sound; same choices as QLAUNCH for shared Se* names
@@ -116,6 +118,23 @@ def _warc(d):
             continue
         if d[off:off + 4] == b'FWAR':
             return off, size
+
+
+def slots(stock, by_name):
+    """{wave slot in the first wave archive: successor} for a table keyed by NS1 sound name."""
+    s = bfsar.BFSAR(stock)
+    out, seen = {}, set()
+    for x in s.sounds:
+        if x['name'] not in by_name or x['wsd_index'] is None:
+            continue
+        seen.add(x['name'])
+        for wa, wi in bfsar.wsd_waves(s.file_bytes(x['file']), x['wsd_index']):
+            assert wa & 0xffffff == 0, x['name']
+            assert out.get(wi, by_name[x['name']]) == by_name[x['name']], x['name']
+            out[wi] = by_name[x['name']]
+    missing = set(by_name) - seen
+    assert not missing, 'sounds not in this archive: %s' % sorted(missing)
+    return out
 
 
 def replace_waves(data, stock, mapping, successor):

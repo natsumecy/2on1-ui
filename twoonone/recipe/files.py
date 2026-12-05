@@ -12,15 +12,17 @@ from .common import _remap_bindings
 SND = '0100000000001000/romfs/sound/qlaunch.bfsar'
 
 
-# NS1 wave slot -> successor sound
-SOUNDS_V211 = {119: 'Home_AppletBtn_Decide_Myp_NA',   # avatar (StartupMypage): the gliding two-note version
-               130: 'Home_AppletBtn_Decide_Myp_NA',   # EntMypage
-               20: None}                              # SeGameIconScroll (v212): silent - the successor only
+# NS1 sound name -> successor sound
+SOUNDS_V211 = {'StartupMypage': 'Home_AppletBtn_Decide_Myp_NA',   # avatar (StartupMypage): the gliding two-note version
+               'EntMypage': 'Home_AppletBtn_Decide_Myp_NA',   # EntMypage
+               'SeGameIconScroll': None}                              # SeGameIconScroll (v212): silent - the successor only
 
 
 def _waves(data, stock, mapping, ctx):
     if not config.has_ns2():                       # no successor sounds: the waves stay stock
         return data
+    if all(isinstance(k, str) for k in mapping):   # keyed by sound name: find the wave slots
+        mapping = sounds.slots(stock, mapping)
     return sounds.replace_waves(data, stock, mapping, ctx.input('snd/Static.SystemApplet.500.bars'))
 
 

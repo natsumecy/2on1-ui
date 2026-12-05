@@ -194,8 +194,8 @@
  "files": [
   {
    "path": "0100000000001000/romfs/sound/qlaunch.bfsar",
-   "sha1": "b24cef165e12655c9e1308a1e226a55cdb58f85b",
-   "stock_sha1": "55dfcc9f2ca810d5e536099cc517042d214ab075"
+   "sha1": "c19df04ffdbeff6b7877fe7f2b110cf2365a527c",
+   "stock_sha1": "6b22e1adc61ad9b0785206bf3ee59603348a2139"
   },
   {
    "path": "0100000000001009/romfs/archive/Layout.bin.cmp",
