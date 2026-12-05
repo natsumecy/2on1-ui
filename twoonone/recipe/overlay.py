@@ -96,3 +96,13 @@ def toast_plate_opacity(A, ctx):
         f['timg/__Combined.bntx'], plate_alpha=toast.texture_alpha(toast.PLATE_ALPHA / 255))
     for k in ('blyt/OvnBaseNml.bflyt', 'blyt/OvnBatteryConsole.bflyt'):
         f[k] = toast.hide_outline(f[k])
+
+
+def toast_edge(A, ctx):
+    """(v275) The pop-up's edge back, as the successor's layout has it: 152 grey, 2 px at 1080p
+    (v274 had hidden v249's 0x73 ring), its coverage sRGB-compensated like the plate."""
+    from ..patches import toast
+    f = A[OVERLAY]
+    f['timg/__Combined.bntx'] = toast.edge_texture(f['timg/__Combined.bntx'], toast.PLATE_ALPHA / 255)
+    f['blyt/OvnBaseNml.bflyt'] = toast.show_edge(f['blyt/OvnBaseNml.bflyt'], toast.EDGE_GREY)
+    f['blyt/OvnBatteryConsole.bflyt'] = toast.show_edge(f['blyt/OvnBatteryConsole.bflyt'], toast.BATTERY_EDGE_GREY)

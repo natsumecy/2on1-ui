@@ -282,3 +282,58 @@ def hide_outline(lyt):
     parts = flyt.parts(lyt)
     flyt.pane(parts, 'P_ToastOutline', ('pic1',))[0] &= ~1
     return flyt.rebuild(lyt, parts)
+
+
+# ---- the successor's edge, exactly (v275) -------------------------------------------------------
+# Its pop-up layout (NtfBase P_BgHome_00, 630 x 130 at 1080p = our 420 x 87) draws the plate with a
+# border of palette OvlFgLine (152 grey) 2 px wide at 1080p = 4/3 px here. The ring is drawn with
+# that exact width (coverage supersampled) and, like the plate, its texture alpha sRGB-encoded so the
+# overlay shows the intended coverage. Battery pop-up grey scaled as before (0x51 / 0x73).
+EDGE_GREY = 152
+EDGE_W = 2.0 / 1.5
+BATTERY_EDGE_GREY = round(EDGE_GREY * BATTERY_OUTLINE_GREY / OUTLINE_GREY)
+
+
+def _rrect(w, h, x0, y0, rw, rh, r, ss=8):
+    """Coverage over a w x h grid of the rounded rectangle at (x0, y0) of size rw x rh, radius r."""
+    ys, xs = np.mgrid[0:h * ss, 0:w * ss]
+    x, y = (xs + 0.5) / ss - x0, (ys + 0.5) / ss - y0
+    dx = np.maximum(np.maximum(r - x, x - (rw - r)), 0)
+    dy = np.maximum(np.maximum(r - y, y - (rh - r)), 0)
+    inside = (dx * dx + dy * dy <= r * r) & (x >= 0) & (y >= 0) & (x <= rw) & (y <= rh)
+    return inside.reshape(h, ss, w, ss).mean((1, 3))
+
+
+_encode = np.vectorize(lambda c: texture_alpha(float(c)))
+
+
+def edge_atlas(old, plate_opacity, width=EDGE_W):
+    a = old.copy()
+    a[0:208, 0:440] = 0
+    x, y, w, h = PLATE
+    a[y:y + h, x:x + w] = _encode(_rounded(w, h, FLOAT_R) * plate_opacity)
+    x, y, w, h = OUTLINE
+    ring = np.clip(_rrect(w, h, 0, 0, w, h, FLOAT_R) - _rrect(w, h, width, width, w - 2 * width,
+                                                                h - 2 * width, FLOAT_R - width), 0, 1)
+    a[y:y + h, x:x + w] = _encode(ring)
+    return a.astype(np.uint8)
+
+
+def edge_texture(b, plate_opacity):
+    from PIL import Image
+    a = edge_atlas(np.array(Image.open(ASSET).convert('L')), plate_opacity)
+    t = bntx.texture(b, TEX)
+    bh = t['layout'] & 7
+    return bntx.repack(b, {TEX: (texcodec.bc5(a, a, 1 << bh), AW, AH, bh, None, None)})
+
+
+def show_edge(lyt, grey):
+    parts = flyt.parts(lyt)
+    p = flyt.pane(parts, 'P_ToastOutline', ('pic1',))
+    p[0] |= 1
+    mi = unpack_from('<H', p, flyt.MATERIAL)[0]
+    e = bytearray(flyt.material_entry(parts, mi))
+    e[36:40] = bytes([grey] * 3 + [0])
+    e[40:44] = bytes([grey] * 3 + [255])
+    flyt.set_material(parts, mi, e)
+    return flyt.rebuild(lyt, parts)

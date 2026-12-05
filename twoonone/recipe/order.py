@@ -71,6 +71,7 @@ NEXT = [
     overlay.toast_darker_and_volume_track,        # v271-v273
     overlay.miniset_plate,                        # v273
     overlay.toast_plate_opacity,                  # v274
+    overlay.toast_edge,                           # v275
 ]
 
 FINAL = [
