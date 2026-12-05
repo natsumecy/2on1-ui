@@ -79,6 +79,25 @@ QLAUNCH = {
  'SeVgcCard_Overlap': 'Vgc_Card_Pile',                 # SeVgcCard_Overlap
 }
 
+# qlaunch.bfsar: NS1 sound name -> successor sound played at the successor's own level (no loudness
+# matching). These came from early versions and were for a while baked into the reference archive.
+QLAUNCH_AS_IS = {
+ 'SeAppletBtnFocus': 'Home_AppletBtn_Cursor',        # also SeAlbum/News/Nso/Shop/AppletGrayBtnFocus
+ 'SeGameIconFocus': 'Home_Btn_IconGame_Cursor',
+ 'SeBtnDecide': 'Cmn_SubActionBtn_Decide',           # also SeNaviDecide, SeAccountDecide
+ 'StartupMenu_Game': '\xa0%\xa8/Home_Enter',          # also StartupMenu_Applet, StartupMenu_Ent
+ 'StartupNews': 'Home_AppletBtn_Decide_News',        # also EntNews
+ 'StartupSet': 'Home_AppletBtn_Decide_Set',
+ 'StartupAlbum': 'Home_AppletBtn_Decide_Album',
+ 'StartupController': 'Home_AppletBtn_Decide_Ctrl',  # also EntController
+ 'StartupShop': 'Home_AppletBtn_Decide_Shop',
+ 'StartupSplay': 'Home_AppletBtn_Decide_Splay',      # also EntSplay
+ 'StartupSleep': 'Home_AppletBtn_Decide_Sleep',
+ 'StartupFlc': 'Home_AppletBtn_Decide_Flc',          # also EntFlc
+ 'SeTestTone': None,
+}
+
+
 # myPage.bfsar wave index (warc 0) -> successor sound; same choices as QLAUNCH for shared Se* names
 MYPAGE = {
  0: 'Cmn_Btn_S_Cursor',            # SeFavoriteFocus
@@ -137,9 +156,10 @@ def slots(stock, by_name):
     return out
 
 
-def replace_waves(data, stock, mapping, successor):
+def replace_waves(data, stock, mapping, successor, as_is=()):
     """Sound archive `data` with the NS1 wave slots in `mapping` replaced by successor sounds
-    (from the BARS `successor`), each matched to the loudness of the stock wave; same size."""
+    (from the BARS `successor`), each matched to the loudness of the stock wave (slots in `as_is`:
+    at the successor's own level); same size."""
     entries = bars.by_name(successor)
     co, cs = _warc(data)
     so, ss = _warc(stock)
@@ -152,8 +172,11 @@ def replace_waves(data, stock, mapping, successor):
         if name is None:
             rep[wi] = bfsar.fwav_from_bwav(successor, entries[SILENCE_SOURCE]['wav'], gain=0.0, loop=loop)
             continue
-        ref = bfsar.fwav_pcm(swar[sf[wi][0]:sf[wi][0] + sf[wi][1]])
         wav = entries[name]['wav']
+        if wi in as_is:
+            rep[wi] = bfsar.fwav_from_bwav(successor, wav, gain=1.0, loop=loop)
+            continue
+        ref = bfsar.fwav_pcm(swar[sf[wi][0]:sf[wi][0] + sf[wi][1]])
         gain = bfsar.match_gain(ref['pcm'], bars.bwav_pcm(successor, wav)['pcm'], tol_db=1.0)
         rep[wi] = bfsar.fwav_from_bwav(successor, wav, gain=gain, loop=loop)
     out = bytearray(data)
