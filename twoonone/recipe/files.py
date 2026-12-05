@@ -35,12 +35,7 @@ MYPAGE_SND = '0100000000001013/romfs/sound/myPage.bfsar'
 
 
 def sounds_qlaunch(stock, ctx):
-    if not config.has_ns2():
-        return stock
-    as_is = sounds.slots(stock, sounds.QLAUNCH_AS_IS)
-    mapping = {**as_is, **sounds.slots(stock, sounds.QLAUNCH)}
-    return sounds.replace_waves(stock, stock, mapping, ctx.input('snd/Static.SystemApplet.500.bars'),
-                                as_is=set(as_is) - set(sounds.slots(stock, sounds.QLAUNCH)))
+    return _waves(stock, stock, sounds.QLAUNCH, ctx)
 
 
 def sounds_mypage(stock, ctx):
