@@ -18,6 +18,8 @@ def pre(rel, files):
     if rel == HOME:
         if config.has_ns2():                   # nav icons prepared for the successor's (stock icons otherwise)
             home_nav.single_icons(files)
+        else:                                  # stock icons straight on the nav pill
+            home_nav.no_base_circles(files)
         files['blyt/RdtBtnFullLauncher.bflyt'] = home_nav.full_launcher_tile(files['blyt/RdtBtnFullLauncher.bflyt'])
         if config.has_ns2():
             files['timg/__Combined.bntx'] = home_nav.icon_texture_flags(files['timg/__Combined.bntx'])

@@ -108,6 +108,20 @@ def single_icon(lyt, button):
     return flyt.rebuild(lyt, ps)
 
 
+# Basic build (stock icons): the nav pill is the buttons' background, so their white base circles
+# (P_PictBase) are hidden too, as the full build's single icons do; the NSO button keeps its red
+# circle (RdtBtnLR has no P_PictBase rule).
+def no_base_circles(files):
+    for b, rule in ICONS.items():
+        if 'P_PictBase' not in rule.get('hide', ()):
+            continue
+        k = 'blyt/%s.bflyt' % b
+        ps = flyt.parts(files[k])
+        flyt.pane(ps, 'P_PictBase', ('pic1',))[0] &= ~1
+        files[k] = flyt.rebuild(files[k], ps)
+    return files
+
+
 # The nav icon textures are replaced by the icon / decide-animation steps, which grow the
 # texture in place and keep its header: BC3 with alpha in every channel, and the info / access
 # flags the first theme tool wrote (0x01 / 0x20; stock BC4, 0x09 / 0x21). The base rule sets
