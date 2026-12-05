@@ -1,5 +1,10 @@
 # 2on1 UI
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.png">
+  <img alt="2on1 UI" src="docs/cover-light.png">
+</picture>
+
 [![CI](https://github.com/natsumecy/2on1-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/natsumecy/2on1-ui/actions/workflows/ci.yml)
 
 Next-gen system UI, running on first-gen hardware.
@@ -138,4 +143,5 @@ release zip given as `TWOONONE_EXPECT`); it is skipped otherwise.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Cover drawn by `tools/make_cover.py` in
+[2on1-installer](https://github.com/natsumecy/2on1-installer) (font: Archivo, SIL OFL).
