@@ -84,7 +84,7 @@ release zip given as `TWOONONE_EXPECT`); it is skipped otherwise.
 | `twoonone/patches/` | UI patches, one module per feature |
 | `twoonone/recipe.py` | The look as an ordered list of steps over all archives |
 | `twoonone/ns2inputs.py` | Finds and decodes the successor files the build uses |
-| `twoonone/assets/` | Original artwork (battery, toast atlas, cursor ring, news icon, digit corrections) |
+| `twoonone/assets/` | Original artwork (battery, toast atlas, cursor ring, digit corrections) |
 | `docs/` | Technical notes: [architecture](docs/ARCHITECTURE.md), [measurements of the successor's UI](docs/NS2-LAYOUT.md) |
 
 ## Copyright and content

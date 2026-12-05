@@ -41,8 +41,8 @@ dumps only.
 6. **`python -m twoonone`** — `check`, `inputs` and `build` commands.
 
    Our own assets (`twoonone/assets/`): battery outline / bolt / gauge drawings, the
-   pop-up plate atlas, the overlay cursor ring, the News header icon, and the
-   HUD digit corrections (our digit shapes minus the jet_hud rendering — no
+   pop-up plate atlas (its plate and edge cells redrawn per build), the overlay cursor
+   ring, and the HUD digit corrections (our digit shapes minus the jet_hud rendering — no
    glyph outlines).
 
 ## Rules learned on hardware
@@ -77,3 +77,13 @@ dumps only.
 - Shared screens cannot always be told apart: qlaunch's footer is identical on HOME and
   in System Settings (same background type, same entrance animation), so a
   settings-only footer divider is drawn by the settings' own header layout instead.
+- Overlay program (notification pop-up, measured with a capture card): texture alpha is drawn
+  as is (linear, no sRGB curve); the pop-up's code multiplies `P_Base` and its children by about
+  0.76 (`G_BaseAlpha`); `OvnBaseNml_BaseSize` sets `P_Base` 420, 330 or 364 wide by pop-up kind;
+  docked, the overlay is drawn at 720p and scaled 1.5x, so a 1 px line shows ~2 px wide.
+- A child pane is placed from its parent's anchor point (the parent's origin flags), not from
+  the parent's centre: under a pane anchored at its top edge, a centred child sits half its
+  height too high.
+- Two textured layers each blended with their own coverage double-count shared partial pixels
+  (a plate under an edge drawn darker at the corners); thin the lower layer by the upper's
+  coverage.

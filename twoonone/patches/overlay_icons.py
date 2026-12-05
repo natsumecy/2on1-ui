@@ -5,7 +5,8 @@ R = grey, G = alpha, ~1.5 px of R = 0 round the white shape) and its text a blac
 (1 px down-right, opaque). On the successor's see-through plate (0.83) both read as black rims
 round the text and icons; the successor draws them plain white. The outlined icons keep only their
 white part (alpha * grey, colour white); icons whose black is part of the drawing (filled boxes,
-the inverted X) are left alone. Text shadows are made transparent.
+the inverted X) are left alone, and so is the charging bolt, whose outline parts it from the green
+battery gauge it sits on. Text shadows are made transparent.
 """
 
 import numpy as np
@@ -14,7 +15,7 @@ from ..formats import bntx, flyt, texcodec
 
 OUTLINED = (
     'OvlBluetooth_32^t', 'OvlBluetooth_64^t', 'OvlCtrlUnknown_64^t', 'OvlIcoBtnHomeBan_64^t',
-    'OvlIcoBtnShotBan_64^t', 'OvlIcoBtnZoomBan_64^t', 'OvlIcoCharging_32^t', 'OvlIcoHeadPhoneMute_64^t',
+    'OvlIcoBtnShotBan_64^t', 'OvlIcoBtnZoomBan_64^t', 'OvlIcoHeadPhoneMute_64^t',
     'OvlIcoHeadPhone_64^t', 'OvlIcoHearingProtection_64^t', 'OvlIcoPlayTimer_64^t', 'OvlIcoSoundL_64^t',
     'OvlIcoSoundMuteUSB_64^t', 'OvlIcoSoundMute_64^t', 'OvlIcoSoundUSB_64^t', 'OvlIcoX_32^t',
 )
@@ -53,15 +54,3 @@ def no_text_shadow(lyt):
             n += 1
     return flyt.rebuild(lyt, parts) if n else lyt
 
-
-# v281: the charging bolt sits on the green battery gauge, where its black outline is part of the
-# drawing (it parts the white bolt from the green): back to stock.
-KEEP_OUTLINE = ('OvlIcoCharging_32^t',)
-
-
-def stock_icons(b, stock):
-    rep = {}
-    for name in KEEP_OUTLINE:
-        t = bntx.texture(stock, name)
-        rep[name] = (bntx.raw(stock, t), t['w'], t['h'], t['layout'] & 7, None, None)
-    return bntx.repack(b, rep)

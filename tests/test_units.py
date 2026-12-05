@@ -60,25 +60,35 @@ class Toast(unittest.TestCase):
     def setUp(self):
         from PIL import Image
         self.old = np.array(Image.open(toast.ASSET).convert('L'))
+        self.a = toast.edge_atlas(self.old)
 
-    def test_thin_edge_is_one_pixel(self):
-        a = toast.float_atlas(self.old)
+    def test_edge_coverage(self):
         x, y, w, h = toast.OUTLINE
-        mid = a[y:y + h, x + w // 2]
-        self.assertEqual(mid[0], round(255 * toast.LINE_ALPHA))
+        mid = self.a[y:y + h, x + w // 2]
+        # 2/3 px, supersampled 8x: within one sample (1/8) of 2/3
+        self.assertLessEqual(abs(int(mid[0]) - 255 * toast.EDGE_W), 255 / 8)
         self.assertEqual(mid[1], 0)
-        self.assertEqual(mid[-1], round(255 * toast.LINE_ALPHA))
+        self.assertEqual(mid[-1], mid[0])
 
     def test_plate_alpha_and_corner(self):
-        a = toast.float_atlas(self.old)
         x, y, w, h = toast.PLATE
-        self.assertEqual(a[y + h // 2, x + w // 2], toast.FLOAT_ALPHA)
-        self.assertEqual(a[y, x], 0)                                  # rounded corner is clear
+        self.assertEqual(self.a[y + h // 2, x + w // 2], toast.TOAST_PLATE_ALPHA)
+        self.assertEqual(self.a[y, x], 0)                             # rounded corner is clear
+
+    def test_plate_thinned_under_the_edge(self):
+        """Plate x (1 - ring) + ring = the outer coverage: no darker corner under the edge."""
+        x, y, w, h = toast.PLATE
+        p = self.a[y:y + h, x:x + w] / 255
+        x, y = toast.OUTLINE[:2]
+        r = self.a[y:y + h, x:x + w] / 255
+        o = toast.TOAST_PLATE_ALPHA / 255
+        outer = toast._rrect(w, h, 0, 0, w, h, toast.FLOAT_R)
+        inner = np.clip(outer - r, 0, 1)
+        self.assertLess(abs(p * (1 - r) - o * inner).max(), 0.02)
 
     def test_battery_cell_kept(self):
-        a = toast.float_atlas(self.old)
         x, y, w, h = toast.BATTERY
-        self.assertTrue((a[y:y + h, x:x + w] == self.old[y:y + h, x:x + w]).all())
+        self.assertTrue((self.a[y:y + h, x:x + w] == self.old[y:y + h, x:x + w]).all())
 
 
 class Ns2Textures(unittest.TestCase):

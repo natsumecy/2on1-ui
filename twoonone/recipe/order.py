@@ -55,7 +55,7 @@ NEXT = [
     colours.divider_lines,                        # v242, v243
     colours.other_lines,                          # v243
     colours.cards_and_green,                      # v245
-    overlay.toast_float,                          # v249, v257, v261
+    overlay.toast_float,                          # v249, v257
     dialogs.dialog_radius,                        # v250, v258
     dialogs.sheet_dim_and_header_lines,           # v251
     applets.settings_logos,                       # v252
@@ -68,19 +68,8 @@ NEXT = [
     colours.accent_borders,                       # v268
     dialogs.dialog_line_1px,                      # v269
     home.game_card_icons,                         # v270
-    overlay.toast_darker_and_volume_track,        # v271-v273
     overlay.miniset_plate,                        # v273
-    overlay.toast_plate_opacity,                  # v274
-    overlay.toast_edge,                           # v275
-    overlay.toast_edge_1px,                       # v276
-    overlay.toast_tight_edge,                     # v277
-    overlay.toast_plain_content,                  # v278
-    overlay.toast_three_slice,                    # v279
-    overlay.toast_slices_down,                    # v280
-    overlay.charging_bolt_outline,                # v281
-    overlay.toast_linear_alpha,                   # v282
-    overlay.toast_plate_218,                      # v283
-    overlay.toast_edge_1080,                      # v284
+    overlay.toast_plate_and_edge,                 # v271-v284
 ]
 
 FINAL = [
