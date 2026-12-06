@@ -94,6 +94,9 @@ def _pre(rel, stock_sarc):
 
 TARGETS = os.path.join(os.path.dirname(__file__), 'targets.json')
 TESTED_FIRMWARE = json.load(open(TARGETS))['firmware']     # the only version tested and supported
+# Stock files only some firmware versions have: 23.0.1's HOME has no Present.szs (the present button
+# came later). The build skips them when they are missing; every other file must be there.
+OPTIONAL_STOCK = ('0100000000001000/romfs/lyt/Present.szs',)
 
 
 def targets():
@@ -124,6 +127,9 @@ def build(stock_dir, inputs_dir, out_dir, compress=True, steps=None, file_steps=
     successor inputs (twoonone.ns2inputs), or None for the basic build (stock icons, HUD digits
     and sounds)."""
     man = targets()
+    for kind in ('archives', 'files'):
+        man[kind] = [e for e in man[kind]
+                     if e['path'] not in OPTIONAL_STOCK or os.path.exists(os.path.join(stock_dir, e['path']))]
     _configure_inputs(inputs_dir, stock_dir)                  # recipe.pre reads inputs too
     headers, stock, base = {}, {}, {}
     for a in man['archives']:

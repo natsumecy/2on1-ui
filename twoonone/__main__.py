@@ -44,7 +44,7 @@ def main(argv=None):
               '%d file(s) differ from firmware %s or are missing: untested, build at your own risk' % (len(odd), build.TESTED_FIRMWARE))
         return 1 if odd else 0
     missing = [p for p in build.check_stock(a.ns1, warn=lambda m: print(m, file=sys.stderr))
-               if not os.path.exists(os.path.join(a.ns1, p))]
+               if not os.path.exists(os.path.join(a.ns1, p)) and p not in build.OPTIONAL_STOCK]
     if missing:
         print('stock files missing, nothing built', file=sys.stderr)
         return 1

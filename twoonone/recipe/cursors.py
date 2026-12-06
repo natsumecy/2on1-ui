@@ -32,7 +32,8 @@ def cursor_colours_and_user_select(A, ctx):
     files = dict(f)
     for n in ('PslSelectSinglePlayer', 'PslSelectSinglePlayerData'):
         f['blyt/%s.bflyt' % n] = P.sheet(files['blyt/%s.bflyt' % n])
-    f['blyt/BtnCardPlayer.bflyt'] = P.card(files['blyt/BtnCardPlayer.bflyt'])
+    card = next(k for k in ('blyt/BtnCardPlayer.bflyt', 'blyt/PslBtnCardPlayer.bflyt') if k in files)  # 23.0.1: Psl prefix
+    f[card] = P.card(files[card])
     # v148: remaining old gradient stops (other cursor-like panes)
     cmap = {CURSOR_OLD[i:i + 4]: CURSOR_NEW[i:i + 4] for i in range(0, 16, 4)}
     for rel in sorted(A):
