@@ -94,7 +94,7 @@ def _pre(rel, stock_sarc):
 
 TARGETS = os.path.join(os.path.dirname(__file__), 'targets.json')
 TESTED_FIRMWARE = json.load(open(TARGETS))['firmware']     # the only version tested and supported
-# Stock files only some firmware versions have: 23.0.1's HOME has no Present.szs (the present button
+# Stock files only some firmware versions have: 22.5.0's and 23.0.1's HOME have no Present.szs (the present button
 # came later). The build skips them when they are missing; every other file must be there.
 OPTIONAL_STOCK = ('0100000000001000/romfs/lyt/Present.szs',)
 

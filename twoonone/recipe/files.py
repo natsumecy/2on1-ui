@@ -43,6 +43,14 @@ def sounds_mypage(stock, ctx):
     return _waves(cur, stock, sounds.MYPAGE, ctx)
 
 
+NETCONNECT_SND = '0100000000001006/romfs/sound/netConnect.bfsar'
+
+
+def sounds_netconnect(stock, ctx):
+    """Wi-Fi settings: the shared button sounds as on HOME."""
+    return _waves(stock, stock, sounds.NETCONNECT, ctx)
+
+
 MII = '0100000000001009/romfs/archive/Layout.bin.cmp'
 
 
@@ -83,7 +91,7 @@ def _overlay_sound(name):
     return make
 
 
-SOUND_FILES = {SND: sounds_qlaunch, MYPAGE_SND: sounds_mypage,       # made from <stock>/<path>
+SOUND_FILES = {SND: sounds_qlaunch, MYPAGE_SND: sounds_mypage, NETCONNECT_SND: sounds_netconnect,       # made from <stock>/<path>
                MII: mii_layout, COLOR_TABLE: color_table}
 
 

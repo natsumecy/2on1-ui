@@ -208,6 +208,11 @@
    "stock_sha1": "5b5984ae9285010702a0d70b0c55425f46868958"
   },
   {
+   "path": "0100000000001006/romfs/sound/netConnect.bfsar",
+   "sha1": "d5e218a8c56b62957c0910922f042e20071257b3",
+   "stock_sha1": "68d6764c4f94a30d624f2b6568c6ea61047e9c35"
+  },
+  {
    "path": "010000000000081E/romfs/lyt/ColorTable",
    "sha1": "9b58ce381b4cffde735f0b2fcd6c349f6ea762a6",
    "stock_sha1": "ef891202d68fec2f2263fbed68b444381dd00735"

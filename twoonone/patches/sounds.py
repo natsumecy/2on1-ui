@@ -7,8 +7,8 @@ rebuilt at its original length.
 
 QLAUNCH: NS1 sound name -> successor sound, chosen by function; slots() finds the wave each name
 plays in the stock archive, so the table survives firmware updates that insert waves (23.5.0 added
-three Present sounds and shifted the later slots). MYPAGE: NS1 wave slot -> successor sound (the
-NS1 sound names that use the slot are noted). None = silence.
+three Present sounds and shifted the later slots). MYPAGE (user page) and NETCONNECT (Wi-Fi
+settings) work the same way. None = silence.
 """
 from struct import pack_into
 
@@ -97,34 +97,59 @@ QLAUNCH = {
  'SeTestTone': None,
 }
 
-# myPage.bfsar wave index (warc 0) -> successor sound; same choices as QLAUNCH for shared Se* names
+# myPage.bfsar: NS1 sound name -> successor sound (resolved to wave slots by slots(), as QLAUNCH: the
+# slots moved between firmware versions, 23.x added SeDialogOpen_Accent before the shared ones);
+# same choices as QLAUNCH for shared Se* names. Each name stands for every sound on its wave.
 MYPAGE = {
- 0: 'Cmn_Btn_S_Cursor',            # SeFavoriteFocus
- 1: 'Cmn_RegistBtn_Decide',        # SeFavoriteCheck
- 2: 'Cmn_CheckBtn_Uncheck',        # SeFavoriteUncheck
- 3: 'Cmn_Slide_LR',                # SePageNext
- 4: 'Cmn_GameIconBtn_Cursor',      # SeGameFocus, SeFrdMeetPanelFocus
- 5: 'Cmn_GameIconBtn_Decide',      # SeGameDecide, SeFrdMeetPanelDecide
- 8: 'Home_Btn_IconGame_Cursor',    # SeGameIconFocus
- 9: 'Cmn_Btn_Cursor',              # SeCardFocus_*
- 10: 'Na_Info_Success',            # SeFrdDialogSuccess
- 11: 'Cmn_Info_Dialog_Highlight',  # SeDialogOpen_Accent
- 13: 'Cmn_NavBtn_Cursor',          # SeNaviFocus
- 14: 'Cmn_SubActionBtn_Decide',    # SeNaviDecide, SeBtnDecide, SeAccountDecide
- 15: 'Cmn_Btn_Touch_Unselect',     # SeTouchUnfocus
- 16: 'Cmn_Btn_Cursor',             # SeBtnFocus, SeToggleBtnFocus, ...
- 17: 'Cmn_SlotBtn_Decide_Repeat',  # SeBtnDecideRepeat
- 18: 'Cmn_CheckBtn_Check',         # SeToggleBtnOn, SeCheckboxOn, ...
- 19: 'Cmn_CheckBtn_Uncheck',       # SeToggleBtnOff, ...
- 22: 'Cmn_Invalid_Key',            # SeKeyError*
- 23: 'Cmn_Shortcut_Cancel',        # SeFooterDecideBack/Finish
- 24: "'\x9d%9Cmn_Loading",         # SeWaiting (loop)
- 25: 'Cmn_Info_Dialog_In',         # SeDialogOpen
- 26: 'Cmn_UserIconBtn_Cursor',     # SeAccountFocus
- 27: 'Cmn_Btn_Touch',              # SeTouch, SeTouchInner
- 28: 'Cmn_HelpBtn_Cursor',         # SeHelpBtnFocus
+ 'SeFavoriteFocus': 'Cmn_Btn_S_Cursor',
+ 'SeFavoriteCheck': 'Cmn_RegistBtn_Decide',
+ 'SeFavoriteUncheck': 'Cmn_CheckBtn_Uncheck',
+ 'SePageNext': 'Cmn_Slide_LR',
+ 'SeGameFocus': 'Cmn_GameIconBtn_Cursor',        # also SeFrdMeetPanelFocus
+ 'SeGameDecide': 'Cmn_GameIconBtn_Decide',       # also SeFrdMeetPanelDecide
+ 'SeGameIconFocus': 'Home_Btn_IconGame_Cursor',
+ 'SeCardFocus_Heart': 'Cmn_Btn_Cursor',          # SeCardFocus_*
+ 'SeFrdDialogSuccess': 'Na_Info_Success',
+ 'SeDialogOpen_Accent': 'Cmn_Info_Dialog_Highlight',
+ 'SeNaviFocus': 'Cmn_NavBtn_Cursor',
+ 'SeBtnDecide': 'Cmn_SubActionBtn_Decide',       # also SeNaviDecide, SeAccountDecide
+ 'SeTouchUnfocus': 'Cmn_Btn_Touch_Unselect',
+ 'SeBtnFocus': 'Cmn_Btn_Cursor',                 # also Toggle/Checkbox/Radio/Slider/Footer/SelectFocus
+ 'SeBtnDecideRepeat': 'Cmn_SlotBtn_Decide_Repeat',
+ 'SeToggleBtnOn': 'Cmn_CheckBtn_Check',          # also SeCheckboxOn, SeRadioBtnOn, SeSelectCheck
+ 'SeToggleBtnOff': 'Cmn_CheckBtn_Uncheck',       # also SeCheckboxOff, SeSelectUncheck
+ 'SeKeyError': 'Cmn_Invalid_Key',                # SeKeyError*
+ 'SeFooterDecideBack': 'Cmn_Shortcut_Cancel',    # also SeFooterDecideFinish
+ 'SeWaiting': "'\x9d%9Cmn_Loading",             # loop
+ 'SeDialogOpen': 'Cmn_Info_Dialog_In',
+ 'SeAccountFocus': 'Cmn_UserIconBtn_Cursor',
+ 'SeTouchInner': 'Cmn_Btn_Touch',                # also SeTouch
+ 'SeHelpBtnFocus': 'Cmn_HelpBtn_Cursor',
 }
+# Sounds only some firmware versions have (22.5.0's user page has no SeDialogOpen_Accent): slots()
+# skips them when the archive lacks them; any other missing name is an error.
+OPTIONAL = frozenset({'SeDialogOpen_Accent'})
 
+
+# netConnect.bfsar (Wi-Fi settings, 0100000000001006; same file on 22.5.0 and 23.5.0): NS1 sound
+# name -> successor sound, the same choices as QLAUNCH for the shared Se* names. The
+# connection test (SeNetConnectTest*), service discovery, jingles, SeKeyReceived, SeBtnPreDecide and
+# the slider ticks have no successor counterpart in the system applet archive and stay stock.
+NETCONNECT = {
+ 'SeBtnFocus': 'Cmn_Btn_Cursor',                   # also Toggle/Checkbox/Radio/Slider/Footer/SelectFocus
+ 'SeNaviFocus': 'Cmn_NavBtn_Cursor',
+ 'SeHelpBtnFocus': 'Cmn_HelpBtn_Cursor',
+ 'SeBtnDecide': 'Cmn_SubActionBtn_Decide',         # also SeNaviDecide
+ 'SeBtnDecideRepeat': 'Cmn_SlotBtn_Decide_Repeat',
+ 'SeTouchInner': 'Cmn_Btn_Touch',                  # also SeTouch
+ 'SeTouchUnfocus': 'Cmn_Btn_Touch_Unselect',
+ 'SeToggleBtnOn': 'Cmn_CheckBtn_Check',            # also SeCheckboxOn, SeRadioBtnOn, SeSelectCheck
+ 'SeToggleBtnOff': 'Cmn_CheckBtn_Uncheck',         # also SeCheckboxOff, SeSelectUncheck
+ 'SeKeyError': 'Cmn_Invalid_Key',                  # SeKeyError*
+ 'SeFooterDecideBack': 'Cmn_Shortcut_Cancel',      # also SeFooterDecideFinish
+ 'SeWaiting': "'\x9d%9Cmn_Loading",
+ 'SeDialogOpen': 'Cmn_Info_Dialog_In',
+}
 
 def _warc(d):
     """(offset, size) of the first wave archive inside a BFSAR."""
@@ -150,7 +175,7 @@ def slots(stock, by_name):
             assert wa & 0xffffff == 0, x['name']
             assert out.get(wi, by_name[x['name']]) == by_name[x['name']], x['name']
             out[wi] = by_name[x['name']]
-    missing = set(by_name) - seen
+    missing = set(by_name) - seen - OPTIONAL
     assert not missing, 'sounds not in this archive: %s' % sorted(missing)
     return out
 
