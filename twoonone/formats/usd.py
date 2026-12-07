@@ -1,4 +1,6 @@
 """usd1 extended user data: [name, type, values] entries; type 0 string, 1 int, 2 float.
+Other types (3: the 'ui2dsys' system data nearly every layout carries, itself a nested structure
+with self-relative offsets) are kept byte for byte as a Raw value.
 
 Shape/colour parameters the system shaders read live here, e.g. S_RoundRadius, S_Border*,
 S_DropShadow*, and the palette bindings C_W / C_B (material white / black channel).
@@ -10,19 +12,47 @@ from . import flyt
 STRING, INT, FLOAT = 0, 1, 2
 
 
+class Raw:
+    """Value of an entry of another type: its count and its bytes, from its data offset up to the
+    next name or value in the payload (nothing in between belongs to anything else)."""
+    def __init__(self, cnt, data):
+        self.cnt, self.data = cnt, bytes(data)
+
+    def __eq__(self, o):
+        return isinstance(o, Raw) and (self.cnt, self.data) == (o.cnt, o.data)
+
+    def __repr__(self):
+        return 'Raw(%d, %d bytes)' % (self.cnt, len(self.data))
+
+
 def parse(u):
     n = unpack_from('<H', u, 0)[0]
+    heads = [(4 + 12 * i,) + unpack_from('<IIHB', u, 4 + 12 * i) for i in range(n)]
+    starts = sorted({e + no for e, no, _, _, _ in heads} | {e + do for e, _, do, _, _ in heads} | {len(u)})
     out = []
-    for i in range(n):
-        e = 4 + 12 * i
-        no, do, cnt, typ = unpack_from('<IIHB', u, e)
+    for e, no, do, cnt, typ in heads:
         name = flyt.c_string(u, e + no)
         if typ == STRING:
             vals = flyt.c_string(u, e + do)
-        else:
+        elif typ in (INT, FLOAT):
             vals = list(unpack_from('<%d%s' % (cnt, 'i' if typ == INT else 'f'), u, e + do))
+        else:
+            end = next(x for x in starts if x > e + do)
+            vals = Raw(cnt, u[e + do:end])
         out.append([name, typ, vals])
     return out
+
+
+def _value(typ, vals):
+    if typ == STRING:
+        return vals.encode() + b'\0'
+    if typ in (INT, FLOAT):
+        return pack('<%d%s' % (len(vals), 'i' if typ == INT else 'f'), *vals)
+    return vals.data
+
+
+def _count(typ, vals):
+    return len(vals) + 1 if typ == STRING else vals.cnt if isinstance(vals, Raw) else len(vals)
 
 
 def build(ents):
@@ -31,7 +61,7 @@ def build(ents):
     data, doffs = b'', []
     for name, typ, vals in ents:
         doffs.append(head + len(data))
-        data += (vals.encode() + b'\0') if typ == STRING else pack('<%d%s' % (len(vals), 'i' if typ == INT else 'f'), *vals)
+        data += _value(typ, vals)
         while len(data) % 4:
             data += b'\0'
     names, noffs = b'', []
@@ -41,7 +71,7 @@ def build(ents):
     out = bytearray(pack('<HH', n, 0))
     for i, (name, typ, vals) in enumerate(ents):
         e = 4 + 12 * i
-        out += pack('<IIHBB', noffs[i] - e, doffs[i] - e, (len(vals) + 1) if typ == STRING else len(vals), typ, 0)
+        out += pack('<IIHBB', noffs[i] - e, doffs[i] - e, _count(typ, vals), typ, 0)
     out += data + names
     while len(out) % 4:
         out += b'\0'
@@ -54,7 +84,7 @@ def build_paired(ents):
     n = len(ents)
     body, offs = b'', []
     for name, typ, vals in ents:
-        d = (vals.encode() + b'\0') if typ == STRING else pack('<%d%s' % (len(vals), 'i' if typ == INT else 'f'), *vals)
+        d = _value(typ, vals)
         while len(d) % 4:
             d += b'\0'
         nm = name.encode() + b'\0'
@@ -65,7 +95,7 @@ def build_paired(ents):
     out = bytearray(pack('<HH', n, 0))
     for i, (name, typ, vals) in enumerate(ents):
         e = 4 + 12 * i
-        out += pack('<IIHBB', offs[i][1] - e, offs[i][0] - e, (len(vals) + 1) if typ == STRING else len(vals), typ, 0)
+        out += pack('<IIHBB', offs[i][1] - e, offs[i][0] - e, _count(typ, vals), typ, 0)
     return out + body
 
 

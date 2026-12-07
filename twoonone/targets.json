@@ -194,17 +194,17 @@
  "files": [
   {
    "path": "0100000000001000/romfs/sound/qlaunch.bfsar",
-   "sha1": "0a2a6e5160a41a4f48bc320a4a24abdf4536dd8b",
+   "sha1": "49c802df629304f02574e94d332e6d8e93cd9587",
    "stock_sha1": "6b22e1adc61ad9b0785206bf3ee59603348a2139"
   },
   {
    "path": "0100000000001009/romfs/archive/Layout.bin.cmp",
-   "sha1": "bfc7e536bd63a53ab1013ddf0d4e9b370bca9293",
+   "sha1": "bdb8b6b7741543e53a302a45af814b4abf7495f1",
    "stock_sha1": "7a70e06282c67651b67f959375e2e9cb3a7cae74"
   },
   {
    "path": "0100000000001013/romfs/sound/myPage.bfsar",
-   "sha1": "3a24fba2dfb5363bbb1f9ca6b9abb058dc0c9c51",
+   "sha1": "9354654de7e58f610145b78057df09003bd05b15",
    "stock_sha1": "5b5984ae9285010702a0d70b0c55425f46868958"
   },
   {
@@ -299,7 +299,7 @@
   },
   {
    "path": "010000000000100C/romfs/sound/footerBack.raw",
-   "sha1": "8e295a026904d3a8e807fc9a45883ee7e05a407c",
+   "sha1": "586443503f597e57edf9c7cc60d96fbdff2473b0",
    "stock_sha1": "22f81b6da6e26c3539f74f4deb7652a3986a9687"
   },
   {

@@ -33,6 +33,20 @@ class UserData(unittest.TestCase):
         ents = [['C_W', usd.INT, [98, 98, 98, 98]], ['S_RoundRadius', usd.FLOAT, [10.5]], ['Name', usd.STRING, 'x']]
         self.assertEqual(usd.parse(usd.build(ents)), ents)
 
+    def test_system_data_kept(self):
+        # a stock root pane's usd1: one 'ui2dsys' entry (type 3) holding nested data with its own
+        # offsets ("Auto" / "Manual"); it must come back byte for byte, also after an edit
+        u = bytes.fromhex('01000000640000000c00000001000300000001000800000000000000020000001000000015000000'
+                          '4175746f004d616e75616c00') + bytes(0x34) + b'ui2dsys\0'
+        e = usd.parse(u)
+        self.assertEqual(e[0][1], 3)
+        self.assertEqual(len(e[0][2].data), 0x58)
+        self.assertEqual(bytes(usd.build(e)), u)
+        e2 = usd.parse(usd.build(usd.round_radius(4.0)(e)))
+        self.assertEqual(e2[0], e[0])
+        self.assertEqual(usd.get(e2, 'S_RoundRadius'), [4.0])
+        self.assertEqual(usd.parse(usd.build_paired(e))[0], e[0])
+
     def test_setkey(self):
         e = usd.round_radius(7.0)([['C_W', usd.INT, [9, 0, 0, 0]]])
         self.assertEqual(usd.get(e, 'S_RoundRadius'), [7.0])
