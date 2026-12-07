@@ -16,6 +16,10 @@ from ..formats import bars, bfsar
 
 SILENCE_SOURCE = 'Cmn_Btn_Cursor_Invalid'      # short successor sound, encoded at gain 0
 MYPAGE_STARTUP = ('StartupMyPage', 'StartupMyPageContent')
+# Gain on top of the loudness match, so a sound keeps its level relative to the others as on the
+# successor. Its cancel is 10.9 dB under its decide; matched to NS1's loud back sound it was only
+# about 1.4 dB under (HOME, user page and quick settings alike), so it is lowered 9.5 dB.
+TRIM = {'Cmn_Shortcut_Cancel': 10 ** (-9.5 / 20)}
 
 # qlaunch.bfsar: NS1 sound name -> successor sound (resolved to wave slots by slots())
 QLAUNCH = {
@@ -168,7 +172,7 @@ def replace_waves(data, stock, mapping, successor):
             continue
         ref = bfsar.fwav_pcm(swar[sf[wi][0]:sf[wi][0] + sf[wi][1]])
         wav = entries[name]['wav']
-        gain = bfsar.match_gain(ref['pcm'], bars.bwav_pcm(successor, wav)['pcm'], tol_db=1.0)
+        gain = bfsar.match_gain(ref['pcm'], bars.bwav_pcm(successor, wav)['pcm'], tol_db=1.0) * TRIM.get(name, 1.0)
         rep[wi] = bfsar.fwav_from_bwav(successor, wav, gain=gain, loop=loop)
     out = bytearray(data)
     out[co:co + cs] = bfsar.rebuild_fwar(war, rep)
@@ -234,7 +238,7 @@ def overlay_raw(stock_raw, successor_bars, label, grow=False):
     w = bars.bwav_pcm(successor_bars, bars.by_name(successor_bars)[label]['wav'])
     assert w['rate'] == 48000 and len(w['pcm']) == 1, (label, w['rate'], len(w['pcm']))
     new = np.asarray(w['pcm'][0], np.float64)
-    new = new * bfsar.match_gain([ref], [new], tol_db=0.0)
+    new = new * (bfsar.match_gain([ref], [new], tol_db=0.0) * TRIM.get(label, 1.0))
     n = len(ref)
     if grow:
         loud = np.nonzero(np.abs(new) > AUDIBLE)[0]
