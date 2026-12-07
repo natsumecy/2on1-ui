@@ -80,7 +80,7 @@ files and this project does not provide them. Give the extracted RomFS folders w
 | `040000000000100C` | Overlay | `Sound/Resource/Static.OverlayApplet.500.bars.zs` | notification / quick settings sounds |
 
 **On the console ([2on1 Installer](https://github.com/natsumecy/2on1-installer)):** copy the same
-four files, with the names above and still `.zs` compressed, directly into `sdmc:/2on1/ns2/` (no
+four files, with the names above and still `.zs` compressed, directly into `sdmc:/switch/2on1/ns2/` (no
 subfolders). The installer checks them and then shows extra rows for these parts, applied to the
 screens you choose.
 
