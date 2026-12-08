@@ -2,7 +2,8 @@
 
 HISTORY and NEXT are the releases in order (each step names the release it came from); FINAL runs
 last: the system cursors, the layouts rebuilt from stock (`native`), the nav pill move that edits
-one of them, and the canonical clean-up.
+one of them, the badge dots (after `native`, which rebuilds layouts they are in), and the canonical
+clean-up.
 """
 from . import applets, colours, cursors, dialogs, home, lock, overlay, rules
 
@@ -77,6 +78,7 @@ FINAL = [
     cursors.rainbow_cursors,
     rules.native,
     home.nav_pill_in_rdtbase,                     # v246
+    home.new_badge_dots,                          # v288
     rules.canonical,
 ]
 

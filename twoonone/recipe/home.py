@@ -5,7 +5,8 @@ from struct import pack, pack_into, unpack_from
 import numpy as np
 
 from ..formats import bntx, flan, flyt, texcodec, usd
-from ..patches import (accent, background, nav_effect, nav_mask, ns2_icons, ring_glow, round_follow, slim, toggle)
+from ..patches import (accent, background, nav_effect, nav_mask, new_dot, ns2_icons, ring_glow, round_follow, slim,
+                       toggle)
 from .common import CONTROLLER, ENTRANCE, FLASH_ALPHA, FLAT_SCALE, FLAUNCH, HOME, PSL, RING_TEX, THEME_ARCHIVES, _snaps, needs_ns2
 
 log = logging.getLogger(__name__)
@@ -577,3 +578,29 @@ def game_card_icons(A, ctx):
                                         '`python -m twoonone inputs` again')
             b = game_card.ns2_textures(b, d)
         f['timg/__Combined.bntx'] = b
+
+
+def new_badge_dots(A, ctx):
+    """(v288) The "new" badge dot (IconNew: HOME nav buttons, notifications, user page) gets a
+    same-colour 1 px drop shadow, so its quad no longer clips its edge (patches.new_dot)."""
+    for name in sorted(A):
+        if any(k == 'blyt/IconNew.bflyt' for k in A[name]):
+            A[name], n = new_dot.archive(A[name])
+            log.info('new badge dot: %s, %d', name.rsplit('/', 1)[-1], n)
+    # The nav buttons are 92.5 px apart, so every other button sits half a pixel off the grid and its
+    # dot's right edge rendered as a thin column. The News dot moves 0.5 px left: 92 px from the
+    # Online dot at 720p, 138 px at 1080p, on the same pixel phase in both.
+    k = 'blyt/RdtBtnNtf.bflyt'
+    ps = flyt.parts(A[HOME][k])
+    p = flyt.pane(ps, 'L_New', ('prt1',))
+    x, y, z = flyt.translate(p)
+    flyt.set_translate(p, x - 0.5, y, z)
+    A[HOME][k] = flyt.rebuild(A[HOME][k], ps)
+    # the focused cursor covers the dot instead of the mask hiding it (patches.new_dot.mask_hole)
+    f = A[HOME]
+    dots = sorted({flyt.translate(flyt.pane(flyt.parts(f['blyt/%s.bflyt' % n]), 'L_New', ('prt1',)))[:2]
+                   for n in nav_mask.NAV if b'L_New' in f['blyt/%s.bflyt' % n]})
+    mx, my, ms = nav_mask.MASK_CELL
+    m = new_dot.mask_hole(nav_mask.ring(cell=ms, trim=0.25), dots, nav_mask.FOCUS, ring_glow.OUT, ring_glow.PAD)
+    f['timg/__Combined.bntx'] = ring_glow.replace_cells(f['timg/__Combined.bntx'], RING_TEX, [(mx, my, ms, m)])
+    log.info('nav mask holes at %s', dots)
