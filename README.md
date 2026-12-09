@@ -5,6 +5,12 @@
   <img alt="2on1 UI" src="docs/cover-light.png">
 </picture>
 
+> **Free and open source.** 2on1 UI and 2on1 Installer are free, and the only official source is
+> GitHub ([2on1-ui](https://github.com/natsumecy/2on1-ui), [2on1-installer](https://github.com/natsumecy/2on1-installer/releases)).
+> If you paid for them, or got them in a paid pack or subscription, you were scammed.
+>
+> 本项目完全免费、开源，唯一官方渠道是 GitHub。如果你是花钱买到的（包括付费整合包、付费订阅），说明你被骗了。
+
 [![CI](https://github.com/natsumecy/2on1-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/natsumecy/2on1-ui/actions/workflows/ci.yml)
 
 Next-gen system UI, running on first-gen hardware.
