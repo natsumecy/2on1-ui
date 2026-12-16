@@ -29,10 +29,10 @@ time.
 > that builds 2on1 UI on the console from its own system files and installs it, no PC needed.
 > This toolkit is for building and customising on a PC.
 
-> Status: early development. **Tested on firmware 23.5.0 only.** On any other
-> version, build and test it yourself (`python -m twoonone check` lists the files
-> that differ from 23.5.0); other versions are not supported and the project
-> will not be updated for them.
+> Status: early development. **Tested on firmware 23.5.0** (23.6.0's system files are
+> identical, so it works there too). On any other version, build and test it yourself
+> (`python -m twoonone check` lists the files that differ from 23.5.0); other versions are not
+> supported and the project will not be updated for them.
 
 > **Not related to NXThemes Installer.** 2on1 UI is an independent project. It has
 > nothing to do with NXThemes Installer or any other theme tool, and it is not built
